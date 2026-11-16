@@ -171,8 +171,8 @@ def load_replay_rows(n_rows: int | None) -> tuple[pd.DataFrame, dict]:
 def run(*, experiment: str, blockchain: str | None = None, n_rows: int | None = None, devices: int | None = None,
         edges: int | None = None, fogs: int | None = None, batch_size: int = 256,
         events_per_second: float = 1000.0, seed: int | None = None, block_time: float | None = None,
-        replay: str = "random", speed: float = 1.0, replicas: int = 1, chain_backend: str = "anvil",
-        signing: str | None = None, audit_writes: str = "await", interceptor=None,
+        replay: str = "random", speed: float = 1.0, replicas: int = 1, layout: str = "overlay",
+        chain_backend: str = "anvil", signing: str | None = None, audit_writes: str = "await", interceptor=None,
         faults: list[Fault] | None = None, fault_policy: str = "recover", commit_policy: dict | None = None,
         log=print) -> dict:
     """interceptor(batch) -> batch, if given, runs between the device and edge layers: an in-flight
@@ -181,7 +181,10 @@ def run(*, experiment: str, blockchain: str | None = None, n_rows: int | None = 
     replay="random" (mid-term): rows from the view's test split, N logical devices, Poisson arrivals.
     replay="realistic" (dataset v2): real devices and real timing at `speed`; `devices` and `events_per_second`
     are then properties of the data, not parameters. `replicas` splits each real device over that many devices
-    (device scaling with the same messages and timing).
+    (device scaling with the same messages and timing). `layout`: "overlay" starts every capture session at 0 (tasks
+    1-3); "timeline" runs each device's sessions back to back and the attacks one at a time over the attacked
+    device's own traffic (time-window features, src/edge/feature_extraction.replay_offsets). Any time-split view
+    (real_time, real_time_windows, real_time_uncapped) may score it: none trained on the test window.
 
     chain_backend="anvil": one local node (automine, or a block every `block_time` s). chain_backend="qbft"
     (final task 2): a fresh network of Besu validators reaching QBFT consensus, one block every `block_time` s
@@ -229,8 +232,8 @@ def run(*, experiment: str, blockchain: str | None = None, n_rows: int | None = 
                     chain_backend=chain_backend, signing=signing, audit_writes=audit_writes, n_rows=n_rows,
                     devices=devices, edges=edges, fogs=fogs, batch_size=batch_size,
                     events_per_second=events_per_second, seed=seed, block_time=block_time,
-                    replay=replay, speed=speed, replicas=replicas, interceptor=interceptor, injector=injector,
-                    fault_policy=fault_policy, commit_policy=commit_policy, log=log)
+                    replay=replay, speed=speed, replicas=replicas, layout=layout, interceptor=interceptor,
+                    injector=injector, fault_policy=fault_policy, commit_policy=commit_policy, log=log)
 
 
 def _stream_with_faults(sim, batch_size: int, device_layer: DeviceLayer, edge_nodes: list[EdgeNode],
@@ -351,7 +354,7 @@ def message_latency(rows: list[dict]) -> dict:
 
 def _run(*, experiment, blockchain, chains, monitor, network, chain_backend, signing, audit_writes, n_rows, devices,
          edges, fogs, batch_size, events_per_second, seed, block_time, replay, speed, replicas, interceptor,
-         log, injector=None, fault_policy="recover", commit_policy=None) -> dict:
+         log, layout="overlay", injector=None, fault_policy="recover", commit_policy=None) -> dict:
     base, exp = load_config("base"), load_config("experiments")
     topo = base["topology"]
     devices, edges, fogs = devices or topo["devices"], edges or topo["edges"], fogs or topo["fogs"]
@@ -359,12 +362,19 @@ def _run(*, experiment, blockchain, chains, monitor, network, chain_backend, sig
     view = active_view()
     n_rows = n_rows or exp["sample_rows"]
     if replay == "realistic":
-        if view != "real_time":
+        if not view.startswith("real_time"):
             raise ValueError("the realistic replay streams the time-split test window: run it with models trained "
-                             f"on view real_time (BLOCKIOT_VIEW=real_time), not {view!r}")
+                             f"on a time-split view (e.g. BLOCKIOT_VIEW=real_time), not {view!r}")
         rows, manifest = load_replay_rows(n_rows)
+        offsets_us = None
+        if layout != "overlay":
+            from src.edge.feature_extraction import replay_offsets
+
+            cuts = read_parquet(resolve(load_config("datasets")["paths"]["splits"]) / "real" / "session_cuts.parquet")
+            offsets_us = replay_offsets(rows, cuts, "test", layout,
+                                        load_config("datasets")["realistic"]["window_features"]["seed"])
         sim = RealtimeReplay(rows, speed=speed, seed=seed, source_file=manifest["source"]["source_file"],
-                             replicas=replicas)
+                             replicas=replicas, offsets_us=offsets_us)
         devices = len(sim.device_ids)
         # per-device threshold: a device split over `replicas` devices sends 1/replicas of its rate to each
         flood_eps = load_config("datasets")["realistic"]["replay"]["flood_events_per_second"] * speed / replicas
@@ -446,6 +456,7 @@ def _run(*, experiment, blockchain, chains, monitor, network, chain_backend, sig
         "topology": {"devices": devices, "edges": edges, "fogs": fogs, "batch_size": batch_size},
         "replay": {"mode": replay, "speed": speed if replay == "realistic" else None,
                    "replicas": replicas if replay == "realistic" else None,
+                   **({"layout": layout} if replay == "realistic" else {}),
                    "flood_events_per_second": flood_eps, "replay_seconds": float(sim.offsets[-1]) if len(sim) else 0.0,
                    **manifest.get("replay", {})},
         "events_in": len(sim),

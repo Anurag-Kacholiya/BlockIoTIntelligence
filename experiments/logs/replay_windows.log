@@ -1,0 +1,60 @@
+== real_time
+realistic_replay_real_time_timeline: streaming 3,150,383 events from 10 devices via 2 edges, 1 fogs (blockchain=off)
+processed 3,150,383/3,150,383 events from 10 devices; replay span 15718.4s at speed 1.0; throughput 15,302 events/s; alerts 1,412,102
+ layer       task  accuracy  f1_macro
+device     binary    0.9179    0.9174
+  edge     binary    0.9746    0.9745
+   fog multiclass    0.9779    0.7597
+   fog     binary    0.9800    0.9798
+ cloud multiclass    0.9774    0.7471
+ cloud     binary    0.9796    0.9794
+cloud false alarms by device: {'dht11_temperature_humidity': 0.002, 'g1006_flame': 0.0008, 'hcsr04_distance': 0.0009, 'ir_receiver': 0.0009, 'lm393_sound': 0.0009, 'modbus_tcp': 0.2151, 'ph4502c_ph': 0.0012, 'pulse_heart_rate': 0.0016, 'soil_moisture': 0.0013, 'water_level': 0.001}
+full result: /Users/sivasai11/PG/1-3/RIS/PROJECT/BlockIoTIntelligence/experiments/results/realistic_replay_real_time_timeline-20261116T111300-6f9e41.json
+      245.29 real       241.38 user         8.03 sys
+          6422659072  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2043615  page reclaims
+                  87  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                2866  voluntary context switches
+               34429  involuntary context switches
+       3937620267323  instructions retired
+        997543998753  cycles elapsed
+         10305086656  peak memory footprint
+== real_time_windows
+realistic_replay_real_time_windows_timeline: streaming 3,150,383 events from 10 devices via 2 edges, 1 fogs (blockchain=off)
+processed 3,150,383/3,150,383 events from 10 devices; replay span 15718.4s at speed 1.0; throughput 7,028 events/s; alerts 1,471,696
+ layer       task  accuracy  f1_macro
+device     binary    0.9179    0.9174
+  edge     binary    0.9954    0.9954
+   fog multiclass    0.9950    0.8532
+   fog     binary    0.9956    0.9956
+ cloud multiclass    0.9880    0.8001
+ cloud     binary    0.9895    0.9894
+cloud false alarms by device: {'dht11_temperature_humidity': 0.1143, 'g1006_flame': 0.0, 'hcsr04_distance': 0.0, 'ir_receiver': 0.0, 'lm393_sound': 0.0, 'modbus_tcp': 0.096, 'ph4502c_ph': 0.0005, 'pulse_heart_rate': 0.0018, 'soil_moisture': 0.0006, 'water_level': 0.0001}
+full result: /Users/sivasai11/PG/1-3/RIS/PROJECT/BlockIoTIntelligence/experiments/results/realistic_replay_real_time_windows_timeline-20261116T112107-33e82f.json
+      491.85 real      4044.11 user       366.65 sys
+          7094927360  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1871503  page reclaims
+                 282  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1579  voluntary context switches
+             1053357  involuntary context switches
+      27507403578776  instructions retired
+      10393622573862  cycles elapsed
+         10279937408  peak memory footprint

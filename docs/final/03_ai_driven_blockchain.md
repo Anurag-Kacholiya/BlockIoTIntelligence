@@ -575,4 +575,5 @@ they flatter one baseline.
 - **Holding delays the on-chain anchoring** of a message by up to H rounds. Its content is still protected in the
   meantime by the device's signature, which the edge checks.
 - **One root per device per commit** limits the gain at scale (§10.8).
-- **Next:** the time-window features add-on (after task 1), the last item of the final-phase plan.
+- **Next:** ~~the time-window features add-on (after task 1), the last item of the final-phase plan~~: done, see
+  [01a_time_window_features.md](01a_time_window_features.md). The final-phase plan is complete.

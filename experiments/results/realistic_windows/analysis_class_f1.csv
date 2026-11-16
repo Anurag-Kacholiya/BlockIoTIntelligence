@@ -1,0 +1,121 @@
+features,set,layer,class,f1
+packet features,validation,fog,Backdoor,0.9409756791352581
+packet features,validation,fog,DDoS_HTTP,0.776380456779416
+packet features,validation,fog,DDoS_ICMP,0.9999239393340128
+packet features,validation,fog,DDoS_TCP,0.9999664935500083
+packet features,validation,fog,DDoS_UDP,0.9999667763048606
+packet features,validation,fog,Fingerprinting,0.758893280632411
+packet features,validation,fog,MITM,0.9629629629629629
+packet features,validation,fog,Normal,0.9570251850373817
+packet features,validation,fog,Password,0.8410514080017999
+packet features,validation,fog,Port_Scanning,0.9179627935346142
+packet features,validation,fog,Ransomware,0.9001501501501501
+packet features,validation,fog,SQL_injection,0.7765258215962442
+packet features,validation,fog,Uploading,0.7368652451088151
+packet features,validation,fog,Vulnerability_scanner,0.9646708813685385
+packet features,validation,fog,XSS,0.8072916666666666
+packet features,validation,cloud,Backdoor,0.9008028303170499
+packet features,validation,cloud,DDoS_HTTP,0.7811503314818133
+packet features,validation,cloud,DDoS_ICMP,0.9999239393340128
+packet features,validation,cloud,DDoS_TCP,0.9999664935500083
+packet features,validation,cloud,DDoS_UDP,0.9999667763048606
+packet features,validation,cloud,Fingerprinting,0.758893280632411
+packet features,validation,cloud,MITM,0.9629629629629629
+packet features,validation,cloud,Normal,0.9569877714000499
+packet features,validation,cloud,Password,0.8415485032635607
+packet features,validation,cloud,Port_Scanning,0.9174675819984744
+packet features,validation,cloud,Ransomware,0.7518092805449127
+packet features,validation,cloud,SQL_injection,0.7835491000947269
+packet features,validation,cloud,Uploading,0.7362274129572499
+packet features,validation,cloud,Vulnerability_scanner,0.9722043973116282
+packet features,validation,cloud,XSS,0.8280450358239508
+packet features,test,fog,Backdoor,0.938671209540034
+packet features,test,fog,DDoS_HTTP,0.7467817716490317
+packet features,test,fog,DDoS_ICMP,0.9999660072064722
+packet features,test,fog,DDoS_TCP,0.9999325963871664
+packet features,test,fog,DDoS_UDP,0.999966502529059
+packet features,test,fog,Fingerprinting,0.7322834645669292
+packet features,test,fog,MITM,0.0
+packet features,test,fog,Normal,0.9496475487100061
+packet features,test,fog,Password,0.844739109263213
+packet features,test,fog,Port_Scanning,0.922842329978652
+packet features,test,fog,Ransomware,0.9077325364213672
+packet features,test,fog,SQL_injection,0.7590592201026584
+packet features,test,fog,Uploading,0.753645266594124
+packet features,test,fog,Vulnerability_scanner,0.8656352783530271
+packet features,test,fog,XSS,0.7847257816504357
+packet features,test,cloud,Backdoor,0.8944519621109608
+packet features,test,cloud,DDoS_HTTP,0.7484713835403137
+packet features,test,cloud,DDoS_ICMP,0.9999660072064722
+packet features,test,cloud,DDoS_TCP,0.9999325963871664
+packet features,test,cloud,DDoS_UDP,0.999966502529059
+packet features,test,cloud,Fingerprinting,0.7322834645669292
+packet features,test,cloud,MITM,0.0
+packet features,test,cloud,Normal,0.9484261455028642
+packet features,test,cloud,Password,0.8452572799160514
+packet features,test,cloud,Port_Scanning,0.9227952395483674
+packet features,test,cloud,Ransomware,0.7454000855798032
+packet features,test,cloud,SQL_injection,0.7704141092378215
+packet features,test,cloud,Uploading,0.7513401159610545
+packet features,test,cloud,Vulnerability_scanner,0.861563371413151
+packet features,test,cloud,XSS,0.8072379994973612
+plus window features,validation,fog,Backdoor,0.9818232662192393
+plus window features,validation,fog,DDoS_HTTP,0.923019985196151
+plus window features,validation,fog,DDoS_ICMP,0.09155829075708315
+plus window features,validation,fog,DDoS_TCP,0.985981308411215
+plus window features,validation,fog,DDoS_UDP,0.9993351505883917
+plus window features,validation,fog,Fingerprinting,0.1792452830188679
+plus window features,validation,fog,MITM,0.0
+plus window features,validation,fog,Normal,0.9031509670699084
+plus window features,validation,fog,Password,0.9391180917702966
+plus window features,validation,fog,Port_Scanning,0.976154236428209
+plus window features,validation,fog,Ransomware,0.40166061235080436
+plus window features,validation,fog,SQL_injection,0.9957541315566006
+plus window features,validation,fog,Uploading,0.8421132533778655
+plus window features,validation,fog,Vulnerability_scanner,0.9939502132301894
+plus window features,validation,fog,XSS,0.9814450993232918
+plus window features,validation,cloud,Backdoor,0.9806433644339229
+plus window features,validation,cloud,DDoS_HTTP,0.939294367552856
+plus window features,validation,cloud,DDoS_ICMP,0.15159694107062527
+plus window features,validation,cloud,DDoS_TCP,0.9640819995160231
+plus window features,validation,cloud,DDoS_UDP,0.9999335548172757
+plus window features,validation,cloud,Fingerprinting,0.5157232704402516
+plus window features,validation,cloud,MITM,0.7777777777777778
+plus window features,validation,cloud,Normal,0.9882516270111552
+plus window features,validation,cloud,Password,0.8603593359108483
+plus window features,validation,cloud,Port_Scanning,0.9771888627977189
+plus window features,validation,cloud,Ransomware,0.3939557474365893
+plus window features,validation,cloud,SQL_injection,0.921847569465464
+plus window features,validation,cloud,Uploading,0.28037717527406536
+plus window features,validation,cloud,Vulnerability_scanner,0.9950080994413039
+plus window features,validation,cloud,XSS,0.9449501517121803
+plus window features,test,fog,Backdoor,0.979394274650809
+plus window features,test,fog,DDoS_HTTP,0.9739223346355471
+plus window features,test,fog,DDoS_ICMP,0.9999320167238859
+plus window features,test,fog,DDoS_TCP,0.9997640953054966
+plus window features,test,fog,DDoS_UDP,0.9995978821794785
+plus window features,test,fog,Fingerprinting,0.6972477064220184
+plus window features,test,fog,MITM,0.0
+plus window features,test,fog,Normal,0.9934739399654868
+plus window features,test,fog,Password,0.9769650304780237
+plus window features,test,fog,Port_Scanning,0.9657278588394977
+plus window features,test,fog,Ransomware,0.9785641374617217
+plus window features,test,fog,SQL_injection,0.9672428869307863
+plus window features,test,fog,Uploading,0.9274248633879781
+plus window features,test,fog,Vulnerability_scanner,0.9942902668968264
+plus window features,test,fog,XSS,0.8384827932680231
+plus window features,test,cloud,Backdoor,0.9749582637729549
+plus window features,test,cloud,DDoS_HTTP,0.9917013809164562
+plus window features,test,cloud,DDoS_ICMP,0.9900102986611741
+plus window features,test,cloud,DDoS_TCP,0.9997304218897426
+plus window features,test,cloud,DDoS_UDP,0.9808121960835853
+plus window features,test,cloud,Fingerprinting,0.6344827586206897
+plus window features,test,cloud,MITM,0.06060606060606061
+plus window features,test,cloud,Normal,0.985126126096408
+plus window features,test,cloud,Password,0.9218089474164411
+plus window features,test,cloud,Port_Scanning,0.9520938023450586
+plus window features,test,cloud,Ransomware,0.9407008086253369
+plus window features,test,cloud,SQL_injection,0.9645065877924173
+plus window features,test,cloud,Uploading,0.9700350940340142
+plus window features,test,cloud,Vulnerability_scanner,0.9826805746900217
+plus window features,test,cloud,XSS,0.795527950310559

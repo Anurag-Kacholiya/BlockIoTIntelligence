@@ -1,0 +1,25 @@
+train      14,701,691 packets on the timeline timeline; 1,190,684 dataset v2 rows (21s)
+validation  3,150,366 packets on the timeline timeline; 286,353 dataset v2 rows (24s)
+test        3,150,383 packets on the timeline timeline; 280,919 dataset v2 rows (28s)
+test window, reordered: timeline seed 43 (37s)
+test window, overlay: overlay seed 42 (41s)
+pipeline parity: {'messages': 3150383, 'identical': True} (87s)
+done in 87 s
+       88.30 real        83.72 user        12.66 sys
+          8085274624  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             5704571  page reclaims
+                 220  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1039  voluntary context switches
+               57687  involuntary context switches
+       1509739152578  instructions retired
+        386366143307  cycles elapsed
+         13072740016  peak memory footprint

@@ -1,0 +1,157 @@
+features,set,kind,of,value
+packet features,validation,detection_rate,Backdoor,0.9685412026726058
+packet features,validation,detection_rate,DDoS_HTTP,0.740407031693025
+packet features,validation,detection_rate,DDoS_ICMP,1.0
+packet features,validation,detection_rate,DDoS_TCP,1.0
+packet features,validation,detection_rate,DDoS_UDP,1.0
+packet features,validation,detection_rate,Fingerprinting,0.8776978417266187
+packet features,validation,detection_rate,MITM,0.9857142857142858
+packet features,validation,detection_rate,Password,0.7488530606894743
+packet features,validation,detection_rate,Port_Scanning,1.0
+packet features,validation,detection_rate,Ransomware,0.9438740588637919
+packet features,validation,detection_rate,SQL_injection,0.7562728698379508
+packet features,validation,detection_rate,Uploading,0.7339778016469746
+packet features,validation,detection_rate,Vulnerability_scanner,0.9711232076473713
+packet features,validation,detection_rate,XSS,0.7754293262879789
+packet features,validation,false_alarm_rate,dht11_temperature_humidity,0.005903921446771487
+packet features,validation,false_alarm_rate,g1006_flame,0.010973220117570216
+packet features,validation,false_alarm_rate,hcsr04_distance,0.013172553902614851
+packet features,validation,false_alarm_rate,ir_receiver,0.010369114386331028
+packet features,validation,false_alarm_rate,lm393_sound,0.013294422827496757
+packet features,validation,false_alarm_rate,modbus_tcp,0.0010595324812926296
+packet features,validation,false_alarm_rate,ph4502c_ph,0.011054478056530086
+packet features,validation,false_alarm_rate,pulse_heart_rate,0.012917329093799682
+packet features,validation,false_alarm_rate,soil_moisture,0.01323201886545264
+packet features,validation,false_alarm_rate,water_level,0.01132051199588345
+packet features,validation,detection_rate,all attacks,0.9061827106955173
+packet features,validation,false_alarm_rate,all normal traffic,0.010317134650331204
+packet features,test,detection_rate,Backdoor,0.9691666666666666
+packet features,test,detection_rate,DDoS_HTTP,0.7796389232874926
+packet features,test,detection_rate,DDoS_ICMP,1.0
+packet features,test,detection_rate,DDoS_TCP,1.0
+packet features,test,detection_rate,DDoS_UDP,1.0
+packet features,test,detection_rate,Fingerprinting,0.875
+packet features,test,detection_rate,MITM,0.625
+packet features,test,detection_rate,Password,0.7539136700072051
+packet features,test,detection_rate,Port_Scanning,1.0
+packet features,test,detection_rate,Ransomware,0.9473324213406292
+packet features,test,detection_rate,SQL_injection,0.7580243678763264
+packet features,test,detection_rate,Uploading,0.7528715003589376
+packet features,test,detection_rate,Vulnerability_scanner,0.9744496330887258
+packet features,test,detection_rate,XSS,0.7814977973568282
+packet features,test,false_alarm_rate,dht11_temperature_humidity,0.019704433497536946
+packet features,test,false_alarm_rate,g1006_flame,0.012915008805687822
+packet features,test,false_alarm_rate,hcsr04_distance,0.011082860681921899
+packet features,test,false_alarm_rate,ir_receiver,0.011916326662780908
+packet features,test,false_alarm_rate,lm393_sound,0.012588051134881295
+packet features,test,false_alarm_rate,modbus_tcp,0.2761154154421587
+packet features,test,false_alarm_rate,ph4502c_ph,0.011098054576315446
+packet features,test,false_alarm_rate,pulse_heart_rate,0.013675783855903937
+packet features,test,false_alarm_rate,soil_moisture,0.01068712300026226
+packet features,test,false_alarm_rate,water_level,0.011600025921845636
+packet features,test,detection_rate,all attacks,0.9108964830221572
+packet features,test,false_alarm_rate,all normal traffic,0.03865431548009552
+packet features,"test, every session from 0",detection_rate,Backdoor,0.9691666666666666
+packet features,"test, every session from 0",detection_rate,DDoS_HTTP,0.7796389232874926
+packet features,"test, every session from 0",detection_rate,DDoS_ICMP,1.0
+packet features,"test, every session from 0",detection_rate,DDoS_TCP,1.0
+packet features,"test, every session from 0",detection_rate,DDoS_UDP,1.0
+packet features,"test, every session from 0",detection_rate,Fingerprinting,0.875
+packet features,"test, every session from 0",detection_rate,MITM,0.625
+packet features,"test, every session from 0",detection_rate,Password,0.7539136700072051
+packet features,"test, every session from 0",detection_rate,Port_Scanning,1.0
+packet features,"test, every session from 0",detection_rate,Ransomware,0.9473324213406292
+packet features,"test, every session from 0",detection_rate,SQL_injection,0.7580243678763264
+packet features,"test, every session from 0",detection_rate,Uploading,0.7528715003589376
+packet features,"test, every session from 0",detection_rate,Vulnerability_scanner,0.9744496330887258
+packet features,"test, every session from 0",detection_rate,XSS,0.7814977973568282
+packet features,"test, every session from 0",false_alarm_rate,dht11_temperature_humidity,0.019704433497536946
+packet features,"test, every session from 0",false_alarm_rate,g1006_flame,0.012915008805687822
+packet features,"test, every session from 0",false_alarm_rate,hcsr04_distance,0.011082860681921899
+packet features,"test, every session from 0",false_alarm_rate,ir_receiver,0.011916326662780908
+packet features,"test, every session from 0",false_alarm_rate,lm393_sound,0.012588051134881295
+packet features,"test, every session from 0",false_alarm_rate,modbus_tcp,0.2761154154421587
+packet features,"test, every session from 0",false_alarm_rate,ph4502c_ph,0.011098054576315446
+packet features,"test, every session from 0",false_alarm_rate,pulse_heart_rate,0.013675783855903937
+packet features,"test, every session from 0",false_alarm_rate,soil_moisture,0.01068712300026226
+packet features,"test, every session from 0",false_alarm_rate,water_level,0.011600025921845636
+packet features,"test, every session from 0",detection_rate,all attacks,0.9108964830221572
+packet features,"test, every session from 0",false_alarm_rate,all normal traffic,0.03865431548009552
+plus window features,validation,detection_rate,Backdoor,0.9983296213808464
+plus window features,validation,detection_rate,DDoS_HTTP,0.9926280637640981
+plus window features,validation,detection_rate,DDoS_ICMP,0.9979313072312981
+plus window features,validation,detection_rate,DDoS_TCP,0.9993298485457713
+plus window features,validation,detection_rate,DDoS_UDP,0.9985382059800665
+plus window features,validation,detection_rate,Fingerprinting,0.6906474820143885
+plus window features,validation,detection_rate,MITM,0.014285714285714285
+plus window features,validation,detection_rate,Password,0.9990169091624066
+plus window features,validation,detection_rate,Port_Scanning,0.9864013266998342
+plus window features,validation,detection_rate,Ransomware,0.2874743326488706
+plus window features,validation,detection_rate,SQL_injection,0.9996079456351281
+plus window features,validation,detection_rate,Uploading,0.9996419620479771
+plus window features,validation,detection_rate,Vulnerability_scanner,1.0
+plus window features,validation,detection_rate,XSS,0.9894319682959049
+plus window features,validation,false_alarm_rate,dht11_temperature_humidity,0.08824808899384749
+plus window features,validation,false_alarm_rate,g1006_flame,0.0
+plus window features,validation,false_alarm_rate,hcsr04_distance,0.0
+plus window features,validation,false_alarm_rate,ir_receiver,0.0
+plus window features,validation,false_alarm_rate,lm393_sound,0.0
+plus window features,validation,false_alarm_rate,modbus_tcp,0.00033110390040394673
+plus window features,validation,false_alarm_rate,ph4502c_ph,0.0
+plus window features,validation,false_alarm_rate,pulse_heart_rate,0.0
+plus window features,validation,false_alarm_rate,soil_moisture,0.0
+plus window features,validation,false_alarm_rate,water_level,0.0
+plus window features,validation,detection_rate,all attacks,0.9890003162126756
+plus window features,validation,false_alarm_rate,all normal traffic,0.009281513179748716
+plus window features,test,detection_rate,Backdoor,0.9983333333333333
+plus window features,test,detection_rate,DDoS_HTTP,0.9919833148667144
+plus window features,test,detection_rate,DDoS_ICMP,1.0
+plus window features,test,detection_rate,DDoS_TCP,1.0
+plus window features,test,detection_rate,DDoS_UDP,0.999933007302204
+plus window features,test,detection_rate,Fingerprinting,0.9632352941176471
+plus window features,test,detection_rate,MITM,0.125
+plus window features,test,detection_rate,Password,1.0
+plus window features,test,detection_rate,Port_Scanning,0.9574116870254209
+plus window features,test,detection_rate,Ransomware,0.9883720930232558
+plus window features,test,detection_rate,SQL_injection,0.9973797982444649
+plus window features,test,detection_rate,Uploading,0.9938980617372577
+plus window features,test,detection_rate,Vulnerability_scanner,0.9999332888592395
+plus window features,test,detection_rate,XSS,0.9088105726872246
+plus window features,test,false_alarm_rate,dht11_temperature_humidity,0.05025961922513646
+plus window features,test,false_alarm_rate,g1006_flame,0.0
+plus window features,test,false_alarm_rate,hcsr04_distance,0.0
+plus window features,test,false_alarm_rate,ir_receiver,0.0
+plus window features,test,false_alarm_rate,lm393_sound,0.0
+plus window features,test,false_alarm_rate,modbus_tcp,0.037469943895271175
+plus window features,test,false_alarm_rate,ph4502c_ph,0.0
+plus window features,test,false_alarm_rate,pulse_heart_rate,0.0
+plus window features,test,false_alarm_rate,soil_moisture,0.0
+plus window features,test,false_alarm_rate,water_level,0.0
+plus window features,test,detection_rate,all attacks,0.9957195445595411
+plus window features,test,false_alarm_rate,all normal traffic,0.008633584380822422
+plus window features,"test, every session from 0",detection_rate,Backdoor,0.8466666666666667
+plus window features,"test, every session from 0",detection_rate,DDoS_HTTP,0.36863716352734144
+plus window features,"test, every session from 0",detection_rate,DDoS_ICMP,0.9390529929637309
+plus window features,"test, every session from 0",detection_rate,DDoS_TCP,0.9983147960903269
+plus window features,"test, every session from 0",detection_rate,DDoS_UDP,0.9836537817377906
+plus window features,"test, every session from 0",detection_rate,Fingerprinting,0.6911764705882353
+plus window features,"test, every session from 0",detection_rate,MITM,0.75
+plus window features,"test, every session from 0",detection_rate,Password,0.9500884260168992
+plus window features,"test, every session from 0",detection_rate,Port_Scanning,0.9732585011554968
+plus window features,"test, every session from 0",detection_rate,Ransomware,0.8980848153214774
+plus window features,"test, every session from 0",detection_rate,SQL_injection,0.3969605659635792
+plus window features,"test, every session from 0",detection_rate,Uploading,0.6010409188801149
+plus window features,"test, every session from 0",detection_rate,Vulnerability_scanner,0.9768512341561041
+plus window features,"test, every session from 0",detection_rate,XSS,0.9506607929515418
+plus window features,"test, every session from 0",false_alarm_rate,dht11_temperature_humidity,0.28365064571961124
+plus window features,"test, every session from 0",false_alarm_rate,g1006_flame,0.0
+plus window features,"test, every session from 0",false_alarm_rate,hcsr04_distance,0.0
+plus window features,"test, every session from 0",false_alarm_rate,ir_receiver,0.0
+plus window features,"test, every session from 0",false_alarm_rate,lm393_sound,0.0
+plus window features,"test, every session from 0",false_alarm_rate,modbus_tcp,0.05403419716804702
+plus window features,"test, every session from 0",false_alarm_rate,ph4502c_ph,0.0
+plus window features,"test, every session from 0",false_alarm_rate,pulse_heart_rate,0.0
+plus window features,"test, every session from 0",false_alarm_rate,soil_moisture,0.0
+plus window features,"test, every session from 0",false_alarm_rate,water_level,6.48046140885231e-05
+plus window features,"test, every session from 0",detection_rate,all attacks,0.8395062689215587
+plus window features,"test, every session from 0",false_alarm_rate,all normal traffic,0.03326816595376177

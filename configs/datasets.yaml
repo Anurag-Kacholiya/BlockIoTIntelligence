@@ -86,6 +86,13 @@ realistic:
     seed: 42
     max_rows_per_stratum: 100000      # after de-duplication; keeps laptop runs practical (mid-term: 1.9 M rows)
     random_split_stratify_on: [Attack_type, device_id]
+  # Time-window features (add-on after final task 1; src/edge/feature_extraction.py), over the windows of
+  # edge_iiotset.temporal.windows_seconds. Layout "timeline": each device's normal sessions back to back, the attacked
+  # device's attack sessions one at a time over its normal traffic (order drawn with `seed`), so a window holds one
+  # attack and the victim's own traffic. "overlay" starts every capture session at 0, as the realistic replay does.
+  window_features:
+    layout: timeline
+    seed: 42
   # Realistic replay (src/device/simulator.py RealtimeReplay; pipeline replay="realistic").
   replay:
     # Fog flood alert per device: 1.5 x the highest 1-second rate of any sensor's normal traffic in the time-split

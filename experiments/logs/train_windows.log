@@ -1,0 +1,10 @@
+/opt/anaconda3/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (30) reached and the optimization hasn't converged yet.
+  warnings.warn(
+training on 300,000 rows of the real_time_windows train split
+DEVICE decision_tree      binary     f1_macro=0.8519
+EDGE   random_forest      binary     f1_macro=0.9899
+FOG    random_forest      multiclass f1_macro=0.7463
+CLOUD  random_forest      multiclass f1_macro=0.7498 fit=17s
+CLOUD  gradient_boosting  multiclass f1_macro=0.7183 fit=6s
+CLOUD  mlp                multiclass f1_macro=0.7794 fit=82s
+cloud deployed: cloud-mlp-48d42b4cb6c7

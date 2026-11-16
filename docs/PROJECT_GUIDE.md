@@ -423,6 +423,26 @@ The paper's *AI-driven blockchain* (RQ-11): AI that improves the blockchain itse
 
 Details and results: [final/03_ai_driven_blockchain.md §10](final/03_ai_driven_blockchain.md#10-implementation-and-results-4-nov-2026).
 
+### Step 12 — Add-on after task 1: time-window features (Nov 2026)
+
+What one message cannot show: how its device has been sending in the last seconds.
+1. **The edge's extractor** (`src/edge/feature_extraction.py`): for every verified message, its device's message
+   count, gaps and TCP payload sizes over the last 1, 5, 30 and 60 s (21 derived features). The live values equal the
+   training values exactly, checked on all 3.15 million test-window messages.
+2. **A realistic timeline:** the attacks are replayed one at a time over the attacked device's own traffic, not all
+   at once as in the replay of tasks 1–3.
+3. **Models retrained with the features**, then checked against shortcuts: another time window, the attacks in
+   another order, another traffic layout, devices never seen in training, and how much the models rely on them.
+4. **Result:**
+   - on the test rows they look much better (cloud macro-F1 0.802 → 0.876);
+   - but classes collapse in the validation window, a held-out device's normal traffic is flagged 54–98% of the
+     time, and 88–90% of the forests' importance falls on the window features;
+   - the reason: every attack in the dataset was recorded on its own and on one device, so window statistics
+     identify the device and the recording;
+   - **the deployed models stay on packet features;** the extractor stays available.
+
+Details and results: [final/01a_time_window_features.md §10](final/01a_time_window_features.md#10-implementation-and-results-16-nov-2026).
+
 ---
 
 ## 6. Folder-by-folder and file-by-file guide
@@ -539,7 +559,8 @@ experiment, so the **only** difference between the two runs is the blockchain.
 |---|---|
 | `ingest.py` | Checks that need no blockchain: valid format, not a duplicate, sequence number increasing. Updates its memory only after *all* checks pass (the fix for the lockout bug in section 8) |
 | `preprocessing.py` | Scales numbers and converts categories into model inputs, learned from training data only |
-| `service.py` | Runs the gate checks, then the blockchain checks (if enabled), then the Random Forest (attack vs normal) |
+| `feature_extraction.py` | Time-window statistics per device (1/5/30/60 s), live and in batch with identical results, and the replay timeline that places the attacks one at a time (time-window add-on; not used by the deployed models) |
+| `service.py` | Runs the gate checks, then the blockchain checks (if enabled), then the Random Forest (attack vs normal); computes the window features first when its model uses them |
 | `blockchain_client.py` | Verifies device registration, the public key, the on-chain fingerprint, the signature and cross-edge replay; records "processed" on-chain |
 
 #### `src/fog/` — Fog Intelligence
@@ -598,7 +619,7 @@ models).
 | `build_realistic_events.py` | Final task 1: 24 packet captures → per-packet event tables with real time, session and device | ~15 min |
 | `build_realistic_dataset.py` | Final task 1: dataset v2 and its random and time splits | ~5 min |
 | `build_uncapped_dataset.py` | Final task 1 follow-up: dataset v2's splits without the 100,000-rows-per-class cap (16.3 M rows), streamed one capture at a time | ~5 min |
-| `run_realistic_eval.py` | Final task 1: test-split metrics (`--out`, `--models` to score another view's models), leave-one-device-out, realistic replay runs | minutes to hours (LODO) |
+| `run_realistic_eval.py` | Final task 1: test-split metrics (`--out`, `--models` to score another view's models), leave-one-device-out (`--view`), realistic replay runs (`--view`, `--layout`, `--rows 0` for the whole test window) | minutes to hours (LODO) |
 | `run_final_task1.sh` | Final task 1: reproduces everything (`--step8-only`: the experiments re-run on the replay, ~30 min) | hours |
 | `setup_besu.py` | Final task 2: installs the pinned, checksum-verified Besu release into `tools/besu` | ~1 min |
 | `run_multinode.py` | Final task 2: `check` (4-validator network, cross-node read), `run` (experiment groups T2.1–T2.4) | ~1.5 h for `run` |
@@ -608,8 +629,10 @@ models).
 | `train_forecaster.py` | Final task 3: the cloud trains and registers the gateway's traffic forecaster | ~25 s |
 | `run_ai_blockchain.py` | Final task 3: `simulate` (every commit policy over the whole gas–latency trade-off, offline), `run` (live groups T3.1–T3.5; `--groups`, `--resume`) | ~1 min / ~50 min |
 | `run_final_task3.sh` | Final task 3: reproduces every result and figure | ~1 h |
+| `build_window_features.py` | Time-window add-on: window features for dataset v2's time split, robustness test sets, and the live-vs-training check on the whole test window | ~1.5 min |
+| `analyze_window_features.py` | Time-window add-on: validation scores, per-class F1, the edge's detection and false alarms, feature reliance | ~2 min |
 
-### 6.9 `tests/` — automated checks (123 tests, all passing)
+### 6.9 `tests/` — automated checks (132 tests, all passing)
 
 Run with `make test` (or `.venv/bin/python -m pytest`). They prove the code does what it claims.
 
@@ -630,10 +653,12 @@ Run with `make test` (or `.venv/bin/python -m pytest`). They prove the code does
 | `unit/test_multinode_client.py` | QBFT genesis; local signing with per-sender nonces; reads wait for confirmed writes on other nodes (and re-check the node after a failover); roles spread over nodes |
 | `unit/test_faults.py` | Traffic routing on failure; fault schedule and repair at the end; failover to the next live node; unconfirmed transactions resent in order; node monitoring across restarts |
 | `unit/test_commit_policy.py` | Task 3: the gateway's traffic features checked by hand; every commit policy's decision; the latency budget never exceeded and no message lost; the last micro-batch commits everything; training labels |
+| `unit/test_feature_extraction.py` | Time-window add-on: live and batch window features are exactly equal; windows checked by hand; per device and causal; the timeline keeps attacks apart |
 | `integration/test_baseline_pipeline.py` | Whole baseline: every event reaches the cloud, all layers predict, accuracy beats guessing |
 | `integration/test_blockchain_pipeline.py` | Whole blockchain run (both modes): every event committed and verified, all 4 models verified on-chain, tampered events rejected; locally signed with background audit writes; the same on a 4-validator QBFT network (all nodes agree) |
 | `integration/test_fault_tolerance.py` | An edge, fog or the cloud down: nothing lost and every prediction unchanged with recovery, its traffic lost without; a device that is off; another edge verifies a failed edge's devices through the ledger; a validator crash on QBFT loses nothing and the node rejoins |
 | `integration/test_ai_blockchain.py` | Task 3: the fixed policy equals the original code path; the AI commits fewer roots, changes no prediction and decides exactly as the offline simulation; the forecaster is verified on-chain; a tampered message from a held batch is rejected; the same on QBFT |
+| `integration/test_window_features.py` | Time-window add-on: the edge computes exactly the batch features on the pipeline's stream; fog and cloud use them; the timeline replay runs end to end |
 | `security/test_model_integrity.py` | A modified model file is refused; the forecaster (a model kind of its own) has its own folder and is checked the same way |
 | `performance/` | Empty for now (planned) |
 
@@ -647,6 +672,7 @@ Run with `make test` (or `.venv/bin/python -m pytest`). They prove the code does
 | `splits/<dnn\|ml>/` | Cleaned train/validation/test Parquet files, each with a manifest | No (regenerable) |
 | `splits/real/`, `splits/real_time/`, `splits/real_random/` | Dataset v2 (final task 1): all its rows, session cut points, and splits B and A | No (regenerable) |
 | `splits/real_time_uncapped/`, `splits/real_random_uncapped/` | The same splits without the per-class cap, 16.3 M rows (~1 GB) | No (regenerable) |
+| `splits/real_time_windows*/`, `splits/real_windows/` | Split B with the time-window features, its two robustness test sets, and every dataset v2 row with them (leave-one-device-out) | No (regenerable) |
 | `prepared/<layer>/<dnn\|ml>/` | Per-layer views of the splits | No (regenerable) |
 
 "dnn" and "ml" are the two versions of the dataset the publishers selected: **DNN** (2.2 million rows; our
@@ -661,7 +687,8 @@ One folder per layer (`device/`, `edge/`, `fog/`, `cloud/`). For each model:
 - `current.json` says which model the layer currently uses.
 
 Dataset v2's models are in `models/real_time/<layer>/` and `models/real_random/<layer>/`; the models trained
-without the per-class cap in `models/real_time_uncapped/` and `models/real_random_uncapped/`. The gateway's traffic
+without the per-class cap in `models/real_time_uncapped/` and `models/real_random_uncapped/`, and those with the
+time-window features in `models/real_time_windows/` (evaluated, not deployed). The gateway's traffic
 forecaster (final task 3) is a device-layer model of its own kind, in `models/real_time/device_forecaster/`.
 
 ### 6.12 `experiments/` — outputs and lineage
@@ -677,6 +704,7 @@ forecaster (final task 3) is a device-layer model of its own kind, in `models/re
 | `manifests/real_*_uncapped_preparation.json`, `realistic_dataset_uncapped.json` | Dataset v2 without the per-class cap: lineage and per-capture counts |
 | `results/realistic/` | Final task 1: test-split metrics, leave-one-device-out, integrity and security on the realistic replay |
 | `results/realistic_uncapped/` | Test-split metrics without the per-class cap; `models_<view>/` scores another view's models |
+| `manifests/real_time_windows_preparation.json`, `results/realistic_windows/`, `results/realistic_replay_real_time*_timeline-*.json` | Time-window add-on: lineage (with the live-vs-training check), every evaluation and analysis table, the two whole-test-window replays |
 | `results/realistic_replay-*.json` | Final task 1: 200,000-message realistic replay runs |
 | `results/final_task1/runs.jsonl` | Final task 1: comparison and scaling on the realistic replay |
 | `results/final_task2/` | Final task 2: every single-node and QBFT run (`runs.jsonl`) and security on QBFT |
@@ -697,6 +725,7 @@ forecaster (final task 3) is a device-layer model of its own kind, in `models/re
 | `presentation1/tables/` | The numbers behind each chart, as CSV |
 | `final/01_real_timestamps_device_identity.md` | Final task 1: plan, implementation, results, audit |
 | `final/02_multi_node_blockchain.md` | Final task 2: plan, implementation, results |
+| `final/01a_time_window_features.md` | Add-on after task 1, time-window features: plan, implementation, results (not adopted) |
 | `final/02a_fault_tolerance.md` | Add-on after task 2, fault tolerance (Experiment F): plan, implementation, results |
 | `final/03_ai_driven_blockchain.md` | Final task 3, AI-driven blockchain (RQ-11): plan, implementation, results |
 | `final/task1/`, `final/task2/`, `final/faults/`, `final/task3/` | Figures and tables of each final task and of the fault-tolerance add-on |
@@ -819,6 +848,9 @@ forecaster (final task 3) is a device-layer model of its own kind, in `models/re
   - **Accuracy and gas identical** to the single node.
   - **Scaling to 500 devices:** throughput falls 24% on QBFT (15× on the instant-block node), but gas per message
     grows 6.2×.
+- **Time-window add-on:** [final/01a §10](final/01a_time_window_features.md#10-implementation-and-results-16-nov-2026).
+  Built and verified at the edge; better on the test rows, but the gains come from device and recording shortcuts, so
+  the deployed models stay on packet features.
 - **Fault-tolerance add-on (Experiment F):** [final/02a §10](final/02a_fault_tolerance.md#10-implementation-and-results-3-nov-2026).
   With failover and store and forward no message is lost when an edge, fog, the cloud or a validator fails; without
   them a 30 s outage loses 19–26% of the messages.
@@ -858,6 +890,7 @@ scripts/run_final_task1.sh                                       # or --step8-on
 .venv/bin/python scripts/setup_besu.py && scripts/run_final_task2.sh
 scripts/run_final_faults.sh                                      # fault-tolerance add-on (Experiment F)
 scripts/run_final_task3.sh                                       # final task 3: AI-driven blockchain (RQ-11)
+.venv/bin/python scripts/build_window_features.py                # time-window add-on (then README for the rest)
 
 # check
 make test
@@ -881,11 +914,11 @@ The pending work is listed after them.
 | Yardstick | Completed | Partly done | Not started | Completion |
 |---|---:|---:|---:|---:|
 | Implementation phases 0–8 (§11.2) | 7 | 2 | 0 | **7 of 9 fully done** |
-| Acceptance checklist, 31 items (§11.3) | 29 | 2 | 0 | **94% fully met** (29/31) |
+| Acceptance checklist, 31 items (§11.3) | 30 | 1 | 0 | **97% fully met** (30/31) |
 | Experiments A–F (§11.4) | 5 | 1 | 0 | **5 of 6 fully done** |
-| Planned files (§11.5) | 54 | 26 merged elsewhere | 21 | **80 of 101 covered** (79%) |
-| Paper requirements RQ-01 … RQ-17 (§14.1) | 12 | 5 | 0 | **12 of 17 fully met** |
-| Automated tests | 123 passing | — | — | 100% passing |
+| Planned files (§11.5) | 55 | 26 merged elsewhere | 20 | **81 of 101 covered** (80%) |
+| Paper requirements RQ-01 … RQ-17 (§14.1) | 13 | 4 | 0 | **13 of 17 fully met** |
+| Automated tests | 132 passing | — | — | 100% passing |
 
 **Update, 4 Nov 2026:** the three final tasks and the fault-tolerance add-on (Experiment F) are complete.
 - Tasks 1 and 2 remove three of the realism gaps named below:
@@ -894,8 +927,10 @@ The pending work is listed after them.
   - a single blockchain node without consensus.
 - Task 3 meets the last unmet paper requirement, RQ-11 (AI-driven blockchain).
 
+**Update, 16 Nov 2026:** the time-window add-on is done too, so the final-phase plan is complete. Its features are
+built and verified at the edge, but not adopted by the deployed models (§12.3 finding 9).
+
 Still open:
-- the time-window features add-on;
 - real network transport and containers;
 - the dashboard and the final report.
 
@@ -910,7 +945,7 @@ figure is lower than the checklist figure. Everything needed for the **first pre
 
 | Phase | What it means | Status | Evidence |
 |---|---|---|---|
-| 0 | Repository, configuration, tests | ✅ Done | `configs/`, `src/common/`, 123 tests, lint clean |
+| 0 | Repository, configuration, tests | ✅ Done | `configs/`, `src/common/`, 132 tests, lint clean |
 | 1 | Baseline four-layer pipeline, no blockchain | ✅ Done | `scripts/run_baseline.py`; 200k events at ~12,700 events/s |
 | 2 | Private blockchain + smart contract | ✅ Done | `blockchain/contracts/IoTRegistry.sol`, `src/common/blockchain.py` |
 | 3 | Device intelligence + commitments | ✅ Done | `src/device/` (sign + commit, per-event and Merkle batch) |
@@ -939,7 +974,7 @@ The ADR says the project is complete only when all 31 items are met.
 | | Model hashes registered | ✅ | all 4 models registered and verified per run |
 | | Audit records queryable | ✅ | contract storage + event logs (no viewer UI yet) |
 | AI | Device inference works | ✅ | |
-| | Edge preprocessing/feature extraction works | 🟡 | Preprocessing (scaling/encoding) done; **rolling-window feature extraction (ADR §7.2) not done** |
+| | Edge preprocessing/feature extraction works | ✅ | Preprocessing (scaling/encoding); time-window feature extraction (ADR §7.2) built and verified, evaluated but not used by the deployed models ([final/01a](final/01a_time_window_features.md)) |
 | | Fog attack detection works | ✅ | |
 | | Cloud model training works | ✅ | |
 | | Model metadata versioned | ✅ | `models/<layer>/*.json` provenance records |
@@ -958,7 +993,7 @@ The ADR says the project is complete only when all 31 items are met.
 | | Results exported to CSV/JSON | ✅ | `experiments/results/` |
 | | Comparison with paper-reported values | ✅ | `docs/presentation1/README.md` §4 (preliminary) |
 
-**Totals:** 29 ✅, 2 🟡, 0 ❌.
+**Totals:** 30 ✅, 1 🟡, 0 ❌.
 
 ### 11.4 Experiment matrix (ADR §11.2)
 
@@ -990,7 +1025,7 @@ lines. The job they describe is done; it just lives elsewhere. They count as cov
 | `src/device/local_model.py` | 🔀 merged | `src/device/service.py` |
 | `src/edge/ingest, preprocessing, blockchain_client, service.py` | ✅ | — |
 | `src/edge/local_model.py` | 🔀 merged | `src/edge/service.py` |
-| `src/edge/feature_extraction.py` | ❌ | rolling-window features not built |
+| `src/edge/feature_extraction.py` | ✅ | time-window features (add-on after task 1) |
 | `src/fog/traffic_analysis, blockchain_client, service.py` | ✅ | — |
 | `src/fog/aggregation.py`, `attack_detection.py` | 🔀 merged | `src/fog/service.py` |
 | `src/fog/intermediate_state.py` | ❌ | fog-to-cloud intermediate parameters not built |
@@ -1007,7 +1042,7 @@ lines. The job they describe is done; it just lives elsewhere. They count as cov
 | `scripts/run_pipeline.py` | 🔀 merged | `src/pipeline.py`, called by the run scripts |
 | `scripts/benchmark.py`, `collect_metrics.py` | 🔀 merged | `scripts/run_experiments.py` + `src/common/metrics.py` |
 | `scripts/reproduce_results.py` | 🔀 merged | `scripts/run_presentation1.sh` |
-| `tests/unit`, `integration`, `security` | ✅ | 123 tests |
+| `tests/unit`, `integration`, `security` | ✅ | 132 tests |
 | `tests/performance/` | ❌ | empty |
 | `dashboard/app.py`, `data_loader.py` | ❌ | not started |
 | `notebooks/01…05_*.ipynb` (5) | ❌ | not started |
@@ -1019,13 +1054,13 @@ lines. The job they describe is done; it just lives elsewhere. They count as cov
 | `docs/architecture/context.md`, `ai_driven_blockchain.md`, `blockchain_driven_ai.md`; `docs/experiments/protocol.md`; `docs/requirements/paper_requirements.md`; `docs/reports/methodology.md`, `security_analysis.md`, `conclusion.md` (8) | ❌ | final-report documents, not written yet |
 
 Counting every individual planned file gives 101 in total:
-- **54 exist.**
+- **55 exist.**
 - **26 are merged** into other files, so their job is done.
-- **21 are missing:** `LICENSE`, `docker-compose.yml`, `feature_extraction.py`, `intermediate_state.py`, the
+- **20 are missing:** `LICENSE`, `docker-compose.yml`, `intermediate_state.py`, the
   performance tests, 2 dashboard files, 5 notebooks, 8 report and architecture documents, and
   `paper_comparison.csv`.
 
-The 54 existing and 26 merged files give 80 of 101 (79%) covered. The missing files are mostly Phase 7–8 and
+The 55 existing and 26 merged files give 81 of 101 (80%) covered. The missing files are mostly Phase 7–8 and
 final-report items.
 
 ### 11.6 Pending work, in priority order
@@ -1044,7 +1079,7 @@ final-report items.
 | Order | Item | Status | Fixes |
 |---|---|---|---|
 | Task 1 | Real timestamps and device identity: features from the 24 PCAP captures; each real sensor replayed as its own device; held-out-device test; every experiment re-run | ✅ Done (28 Oct; step 8 on 3 Nov 2026) | The two biggest data limitations (simulated time and identity) |
-| Add-on after task 1 | Time-window features: edge rolling windows (`feature_extraction.py`) and fog windows on real time; retrain and compare | Pending | 🟡 "Edge feature extraction" checklist item, RQ-05 |
+| Add-on after task 1 | Time-window features: edge rolling windows (`feature_extraction.py`) and fog windows on real time; retrain and compare | ✅ Done (16 Nov 2026); not adopted by the deployed models, on evidence | "Edge feature extraction" checklist item, RQ-05 |
 | Task 2 | Multi-node blockchain: 4 Besu validators, QBFT consensus, 1 block/s, layers on different nodes; latency including block time | ✅ Done (3 Nov 2026) | Single node without consensus; RQ-10 (ledger part) |
 | Add-on after task 2 | Fault tolerance: a device, edge, fog, the cloud, 1 and 2 of 4 validators fail and recover; failover, store and forward, client failover with resending | ✅ Done (3 Nov 2026) | Experiment F; ADR §14.2 "retry + local queue + eventual commit" |
 | Task 3 | AI-driven blockchain (RQ-11): the gateway's traffic forecaster decides when each device's Merkle batch is committed; compared with fixed batching, a fixed rule and perfect foresight | ✅ Done (4 Nov 2026) | RQ-11; the scaling drop (gas growth 10 → 500 devices: 6.2× → 4.8×) |
@@ -1061,7 +1096,7 @@ the last one not met. Final task 3 meets it:
 - gas and latency are measured on the 4-validator network;
 - it is compared with a fixed rule and with perfect foresight ([final/03](final/03_ai_driven_blockchain.md)).
 
-Five requirements remain partly met (§14.1): RQ-05, RQ-10, RQ-14, RQ-16 and RQ-17.
+Four requirements remain partly met (§14.1): RQ-10, RQ-14, RQ-16 and RQ-17.
 
 **D. Optional, if time allows:** the five analysis notebooks, performance tests, and fog→cloud intermediate
 parameters (`intermediate_state.py`).
@@ -1086,6 +1121,8 @@ These are not bugs but boundaries that must be stated whenever the results are s
 - Fault-tolerance results cover crashes and unreachable components (one seed, one 30 s fault). They do not cover
   Byzantine validators, network partitions or slow links. Fog failover loses the fog's traffic windows, and in the
   run with fog failover that lost every flood alert.
+- Time-window features could only be tested on traffic mixtures we constructed: the dataset never has an attack
+  inside a device's normal traffic, and every attack is on one device. That is why they are not used.
 - Task 3's live latencies come from an unpaced replay whose rounds are quantized by the 1 s blocks. Single runs
   vary by up to 0.5 s, and a policy that holds everything in some rounds (the fixed interval) looks better live
   than with real-time arrivals. The offline "rounds waited" is the deployment-independent measure.
@@ -1158,6 +1195,13 @@ When all phases are complete (final presentation, ~6 weeks), the project deliver
      perfect foresight would give.
    - **The structure limits it:** with one root per device per commit, gas still grows 4.8× from 10 to 500 devices
      (6.2× before).
+9. **More context is not always better: time-window features learned the dataset, not the attacks** (time-window
+   add-on).
+   - On the test rows they raised cloud macro-F1 from 0.802 to 0.876.
+   - But classes collapsed in the validation window, an unseen device's normal traffic was flagged 54–98% of the
+     time, and the models put 88–90% of their weight on them.
+   - Every attack in Edge-IIoTset was recorded on its own and on one device, so a device's window statistics name
+     the device and the recording. The deployed models stay on packet features.
 
 ### 12.4 What the final results are expected to add
 
@@ -1167,6 +1211,8 @@ When all phases are complete (final presentation, ~6 weeks), the project deliver
 - ✅ *Done in task 1:* accuracy with **real device identity and real timing** from the PCAP captures,
   including a test on devices the model never saw during training (generalisation).
 - ✅ *Done in task 3:* an AI-driven blockchain optimisation (RQ-11) with its measured gas/latency saving.
+- ✅ *Done in the time-window add-on:* edge feature extraction on real time, evaluated, with the reason it is not
+  used.
 - Results on a second dataset, if the instructor approves.
 
 ---
@@ -1407,6 +1453,10 @@ The forecaster follows the same lifecycle with its own data:
 
 It predicts one thread at a time: a round asks about at most a few hundred devices.
 
+**Time-window features (add-on after task 1):** the edge can add 21 window statistics per message (counts, gaps,
+payload sizes over 1–60 s). Models trained with them are in `models/real_time_windows/` but are **not deployed**: on
+this data they recognise the device and the recording rather than the attack (§12.3 finding 9).
+
 ---
 
 ## 14. How the project maps to the paper
@@ -1419,7 +1469,7 @@ It predicts one thread at a time: a round asks about at most a few hundred devic
 | RQ-02 | AI at every layer | ✅ | §13.8 |
 | RQ-03 | Blockchain at every layer | ✅ | the four `blockchain_client.py` files |
 | RQ-04 | Device layer collects IoT data | ✅ | real Edge-IIoTset traffic replayed by `simulator.py` |
-| RQ-05 | Edge: processing, feature extraction, scaling | 🟡 | scaling/encoding done; rolling feature extraction pending |
+| RQ-05 | Edge: processing, feature extraction, scaling | ✅ | scaling/encoding; time-window feature extraction at the edge, live (time-window add-on); evaluated and not used by the deployed models, on evidence |
 | RQ-06 | Fog: fast analysis and decisions on edge data | ✅ | `fog/service.py`, 15-class detection + alerts |
 | RQ-07 | Cloud: large-scale analytics | ✅ | `cloud/train.py`, model selection |
 | RQ-08 | Digital identity, hashing, authentication, verification | ✅ | `crypto.py`, device registry, edge checks |
@@ -1433,7 +1483,7 @@ It predicts one thread at a time: a round asks about at most a few hundred devic
 | RQ-16 | Energy efficiency discussed | 🟡 | CPU-time proxy only |
 | RQ-17 | Limitations and research challenges analysed | 🟡 | limitations written (§11.7); the paper's Table 4 challenges not yet discussed |
 
-**Totals:** 12 ✅, 5 🟡, 0 ❌.
+**Totals:** 13 ✅, 4 🟡, 0 ❌.
 
 ### 14.2 The paper's two convergence ideas
 
@@ -1536,7 +1586,7 @@ training or model selection.
 | Blockchain client | web3.py 7.16.0 (in `.venv/`) | talking to the chain from Python |
 | Resource measurement | psutil | CPU and memory |
 | Charts | matplotlib 3.10.6 | presentation figures |
-| Testing and style | pytest 8.4.2, ruff 0.12.0 | 123 tests, lint |
+| Testing and style | pytest 8.4.2, ruff 0.12.0 | 132 tests, lint |
 | Configuration | PyYAML 6.0.3 | `configs/*.yaml` |
 | Machine used | Apple M4, 10 cores, 16 GB RAM, macOS | all reported numbers |
 
@@ -1634,9 +1684,15 @@ expensive with many devices.
 - A variant never holds a batch the device model flags as an attack. Attack traffic then keeps the fixed design's
   latency (3.43 s), and the variant still saves 15% of the gas.
 
+**Why don't the models use time windows (message rates, bursts)?**
+We built them and tested them. On the test rows they look much better, but they fail every check against shortcuts:
+classes collapse in another time window, and a device left out of training has its normal traffic flagged 54–98% of
+the time. In this dataset every attack was recorded separately and on one device, so window statistics recognise the
+device and the recording instead of the attack. The edge can compute them live; they need data where attacks happen
+inside normal traffic, on several devices.
+
 **What is still missing?**
-See §11.6. The three final tasks and the fault-tolerance tests are done. Still missing:
-- time-window features;
+See §11.6. The three final tasks and both add-ons are done. Still missing:
 - real network transport and containers;
 - the dashboard.
 

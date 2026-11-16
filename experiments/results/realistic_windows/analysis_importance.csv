@@ -1,0 +1,6 @@
+features,layer,family,window_feature_importance_share
+packet features,edge,random_forest,0.0
+packet features,fog,random_forest,0.0
+packet features,cloud,random_forest,0.0
+plus window features,edge,random_forest,0.8959783319657775
+plus window features,fog,random_forest,0.8780044979171309

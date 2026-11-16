@@ -87,6 +87,33 @@ classes (macro-F1 −5 points on the random split).
 everything uses the mid-term view and models. Design and results:
 [docs/final/01_real_timestamps_device_identity.md](docs/final/01_real_timestamps_device_identity.md).
 
+## Time-window features (add-on after final task 1)
+
+The edge computes, for every verified message, statistics of its device's last 1, 5, 30 and 60 s of real time:
+message counts, gaps and TCP payload sizes (`src/edge/feature_extraction.py`). Its live values equal the training
+values exactly. For training, the attacks are replayed one at a time over the attacked device's own traffic.
+
+```bash
+.venv/bin/python scripts/build_window_features.py           # views real_time_windows (+ robustness sets), ~1.5 min
+BLOCKIOT_VIEW=real_time_windows .venv/bin/python scripts/train_models.py
+.venv/bin/python scripts/run_realistic_eval.py offline --views real_time_windows --out realistic_windows
+.venv/bin/python scripts/run_realistic_eval.py offline --views real_time_windows_reordered real_time_windows_overlay --models real_time_windows --out realistic_windows
+.venv/bin/python scripts/run_realistic_eval.py lodo --view real_time_windows --out realistic_windows   # ~14 min
+.venv/bin/python scripts/analyze_window_features.py
+.venv/bin/python scripts/run_realistic_eval.py replay --view real_time_windows --layout timeline --rows 0   # whole test window
+```
+
+Headline results, all on dataset v2's time split:
+- **On the test rows they look much better:** cloud macro-F1 0.802 → 0.876, edge 0.938 → 0.993.
+- **But the gains are not trustworthy:**
+  - on the validation window, classes collapse (fog DDoS_ICMP F1 1.00 → 0.09);
+  - a held-out device's normal traffic is flagged 54–98% of the time;
+  - 88–90% of the forests' importance falls on the window features.
+- **Why:** every attack in the dataset was recorded on its own and on one device, so window statistics identify the
+  device and the recording.
+- **Decision:** the deployed models stay on packet features. Design and results:
+  [docs/final/01a_time_window_features.md](docs/final/01a_time_window_features.md).
+
 ## Multi-node blockchain: 4 QBFT validators (final task 2)
 
 Needs Java 21+. Each experiment starts a fresh private network of 4 Hyperledger Besu validators (QBFT consensus,

@@ -1,0 +1,9 @@
+{
+  "seed": 42,
+  "cloud_family": "mlp",
+  "view": "real_time_windows",
+  "canonical_hash": "sha256:184f854014a53fbd0f4169a0178fad336cf5cbb0c8ef15ce91c37cf24a424391",
+  "max_train_rows": 300000,
+  "git_commit": "8602b9341f2ab33a1735ba20c2bac90e3734f534",
+  "config_hash": "2c15233a5a4fcd711015a76dae0164eb4d9cbe33d820688d5a8ff969d8f7f61a"
+}

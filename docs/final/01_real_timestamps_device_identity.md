@@ -421,8 +421,9 @@ compared with the mid-term's 200,000-message batch run:
 1. ~~Re-run the other experiments on dataset v2~~: done (10.10).
 2. **Counter-feature ablation** (10.4): retrain without `mbtcp.trans_id`, `tcp.seq`, `tcp.ack`, `udp.stream` and
    compare Modbus false alarms and macro-F1 under split B.
-3. **Time-window features (add-on after task 1)** can now use real time: `RealtimeReplay` stamps every message with its real
-   offset, and the fog already computes 1/5/30/60 s windows per device.
+3. ~~Time-window features (add-on after task 1)~~: done (16 Nov 2026). Built at the edge, verified and evaluated; not
+   adopted by the deployed models, because on this data they identify the device and the recording rather than the
+   attack: [01a_time_window_features.md](01a_time_window_features.md).
 4. State in the final report: the mid-term Normal class was one sensor; the mid-term DDoS_UDP and MITM rows were
    misaligned (DDoS_UDP is still detected 100% on corrected data; MITM has too few distinct packets for a time split).
 

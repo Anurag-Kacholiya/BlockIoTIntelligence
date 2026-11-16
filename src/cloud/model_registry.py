@@ -94,7 +94,8 @@ class DeployedModel:
         """
         if not events:
             return [], [], []
-        frame = pd.DataFrame.from_records([e["values"] for e in events], columns=self.features)
+        # "derived": features the edge computed after verifying the message (time windows), outside its payload
+        frame = pd.DataFrame.from_records([e["values"] | e.get("derived", {}) for e in events], columns=self.features)
         proba = self.model.predict_proba(frame)
         best = proba.argmax(axis=1)
         classes = list(self.model.classes_)

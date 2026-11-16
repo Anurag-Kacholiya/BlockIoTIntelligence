@@ -1,0 +1,70 @@
+dht11_temperature_humidity   device unseen FAR=0.1864 seen FAR=0.0947 attack DR=0.7500
+dht11_temperature_humidity   edge   unseen FAR=0.9839 seen FAR=0.0598 attack DR=0.9952
+dht11_temperature_humidity   fog    unseen FAR=0.7877 seen FAR=0.0598 attack DR=0.9972
+/opt/anaconda3/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (30) reached and the optimization hasn't converged yet.
+  warnings.warn(
+dht11_temperature_humidity   cloud  unseen FAR=0.5452 seen FAR=0.0602 attack DR=0.9950
+  fold dht11_temperature_humidity: 76s
+g1006_flame                  device unseen FAR=0.0599 seen FAR=0.0888 attack DR=0.7486
+g1006_flame                  edge   unseen FAR=0.0000 seen FAR=0.0095 attack DR=0.9951
+g1006_flame                  fog    unseen FAR=0.0000 seen FAR=0.0054 attack DR=0.9910
+/opt/anaconda3/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (30) reached and the optimization hasn't converged yet.
+  warnings.warn(
+g1006_flame                  cloud  unseen FAR=0.0000 seen FAR=0.0254 attack DR=0.9899
+  fold g1006_flame: 69s
+hcsr04_distance              device unseen FAR=0.0579 seen FAR=0.0894 attack DR=0.7486
+hcsr04_distance              edge   unseen FAR=0.0000 seen FAR=0.0091 attack DR=0.9958
+hcsr04_distance              fog    unseen FAR=0.0000 seen FAR=0.0051 attack DR=0.9909
+/opt/anaconda3/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (30) reached and the optimization hasn't converged yet.
+  warnings.warn(
+hcsr04_distance              cloud  unseen FAR=0.0000 seen FAR=0.0206 attack DR=0.9879
+  fold hcsr04_distance: 79s
+ir_receiver                  device unseen FAR=0.0560 seen FAR=0.0899 attack DR=0.7487
+ir_receiver                  edge   unseen FAR=0.0000 seen FAR=0.0103 attack DR=0.9952
+ir_receiver                  fog    unseen FAR=0.0000 seen FAR=0.0052 attack DR=0.9896
+/opt/anaconda3/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (30) reached and the optimization hasn't converged yet.
+  warnings.warn(
+ir_receiver                  cloud  unseen FAR=0.0001 seen FAR=0.0216 attack DR=0.9875
+  fold ir_receiver: 80s
+lm393_sound                  device unseen FAR=0.0555 seen FAR=0.0889 attack DR=0.7485
+lm393_sound                  edge   unseen FAR=0.0000 seen FAR=0.0085 attack DR=0.9957
+lm393_sound                  fog    unseen FAR=0.0000 seen FAR=0.0049 attack DR=0.9908
+/opt/anaconda3/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (30) reached and the optimization hasn't converged yet.
+  warnings.warn(
+lm393_sound                  cloud  unseen FAR=0.0000 seen FAR=0.0221 attack DR=0.9880
+  fold lm393_sound: 100s
+modbus_tcp                   device unseen FAR=0.6328 seen FAR=0.0695 attack DR=0.7486
+modbus_tcp                   edge   unseen FAR=0.8947 seen FAR=0.0054 attack DR=0.9979
+modbus_tcp                   fog    unseen FAR=0.7898 seen FAR=0.0047 attack DR=0.9919
+/opt/anaconda3/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (30) reached and the optimization hasn't converged yet.
+  warnings.warn(
+modbus_tcp                   cloud  unseen FAR=0.0160 seen FAR=0.0113 attack DR=0.9829
+  fold modbus_tcp: 96s
+ph4502c_ph                   device unseen FAR=0.0644 seen FAR=0.0891 attack DR=0.7486
+ph4502c_ph                   edge   unseen FAR=0.0000 seen FAR=0.0076 attack DR=0.9960
+ph4502c_ph                   fog    unseen FAR=0.0000 seen FAR=0.0053 attack DR=0.9911
+/opt/anaconda3/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (30) reached and the optimization hasn't converged yet.
+  warnings.warn(
+ph4502c_ph                   cloud  unseen FAR=0.0000 seen FAR=0.0211 attack DR=0.9820
+  fold ph4502c_ph: 80s
+pulse_heart_rate             device unseen FAR=0.0721 seen FAR=0.0889 attack DR=0.7487
+pulse_heart_rate             edge   unseen FAR=0.0001 seen FAR=0.0087 attack DR=0.9963
+pulse_heart_rate             fog    unseen FAR=0.0001 seen FAR=0.0052 attack DR=0.9906
+/opt/anaconda3/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (30) reached and the optimization hasn't converged yet.
+  warnings.warn(
+pulse_heart_rate             cloud  unseen FAR=0.0097 seen FAR=0.0247 attack DR=0.9917
+  fold pulse_heart_rate: 80s
+soil_moisture                device unseen FAR=0.0587 seen FAR=0.0892 attack DR=0.7486
+soil_moisture                edge   unseen FAR=0.0000 seen FAR=0.0101 attack DR=0.9962
+soil_moisture                fog    unseen FAR=0.0000 seen FAR=0.0054 attack DR=0.9908
+/opt/anaconda3/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (30) reached and the optimization hasn't converged yet.
+  warnings.warn(
+soil_moisture                cloud  unseen FAR=0.0000 seen FAR=0.0252 attack DR=0.9889
+  fold soil_moisture: 84s
+water_level                  device unseen FAR=0.0477 seen FAR=0.0895 attack DR=0.7485
+water_level                  edge   unseen FAR=0.0005 seen FAR=0.0071 attack DR=0.9944
+water_level                  fog    unseen FAR=0.0002 seen FAR=0.0050 attack DR=0.9911
+/opt/anaconda3/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (30) reached and the optimization hasn't converged yet.
+  warnings.warn(
+water_level                  cloud  unseen FAR=0.0026 seen FAR=0.0258 attack DR=0.9897
+  fold water_level: 98s

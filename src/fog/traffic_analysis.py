@@ -3,7 +3,9 @@
 These are operational features for flood/replay detection and alerting. They are deliberately NOT
 inputs to the multiclass classifier: in the random replay, time is derived, so any class signal in it would
 be an artefact of the simulator; in the realistic replay it is real, but the classifier stays on packet
-features so its results remain comparable with the mid-term.
+features so its results remain comparable with the mid-term. Window statistics as classifier inputs are the edge's
+(src/edge/feature_extraction.py); on dataset v2 they were evaluated and not adopted
+(docs/final/01a_time_window_features.md).
 """
 
 from __future__ import annotations

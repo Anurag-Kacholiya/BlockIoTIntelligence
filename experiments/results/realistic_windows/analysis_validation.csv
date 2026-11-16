@@ -1,0 +1,13 @@
+features,layer,family,deployed,validation_f1_macro
+packet features,device,decision_tree,True,0.851882412035373
+packet features,edge,random_forest,True,0.950348027759824
+packet features,fog,random_forest,True,0.8893741826775426
+packet features,cloud,gradient_boosting,False,0.8022616469202773
+packet features,cloud,mlp,False,0.6419371251922555
+packet features,cloud,random_forest,True,0.8794337131985116
+plus window features,device,decision_tree,True,0.851882412035373
+plus window features,edge,random_forest,True,0.9898683559293964
+plus window features,fog,random_forest,True,0.7462873259532076
+plus window features,cloud,gradient_boosting,False,0.7182953601304701
+plus window features,cloud,mlp,True,0.7793993229772039
+plus window features,cloud,random_forest,False,0.7497648425340386

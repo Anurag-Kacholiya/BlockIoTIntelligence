@@ -73,14 +73,15 @@ WINDOWS = {"train": ("start_us", "validation_start_us"), "validation": ("validat
 TIMING_COLUMNS = ["capture", "device_id", "session", "ts_us", "packet_no", "Attack_label"]
 
 
-def window_packets(capture: str, window: str, cuts: pd.DataFrame) -> pd.DataFrame:
-    """A capture's labelled packets in one time-split window (train / validation / test), timing columns only, with
-    `offset_us` = time since its session's window start (sessions overlaid, as the realistic replay does), sorted."""
+def window_packets(capture: str, window: str, cuts: pd.DataFrame, columns: list[str] = TIMING_COLUMNS) -> pd.DataFrame:
+    """A capture's labelled packets in one time-split window (train / validation / test), timing columns only (or
+    `columns`, which must include them), with `offset_us` = time since its session's window start (sessions overlaid,
+    as the realistic replay does), sorted."""
     lo, hi = WINDOWS[window]
     filters = [[("session", "=", int(c.session)), ("ts_us", ">=", int(getattr(c, lo))),
                 *([("ts_us", "<", int(getattr(c, hi)))] if hi else [])]
                for c in cuts[cuts.capture == capture].itertuples()]
-    w = read_events(capture, columns=TIMING_COLUMNS, filters=filters)
+    w = read_events(capture, columns=columns, filters=filters)
     w["offset_us"] = w.ts_us - w.groupby("session").ts_us.transform("min")
     return w.sort_values(["offset_us", "packet_no"], kind="stable", ignore_index=True)
 

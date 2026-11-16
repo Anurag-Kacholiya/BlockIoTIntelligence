@@ -39,12 +39,14 @@ class _Replay:
 
     def batches(self, size: int) -> Iterator[list[dict]]:
         sequence: dict[str, int] = dict.fromkeys(self.device_ids, 0)
-        values = self.rows[feature_columns(self.rows)].to_dict("records")
+        features = self.rows[feature_columns(self.rows)]
         labels = self.rows["Attack_label"].to_numpy()
         types = self.rows["Attack_type"].to_numpy()
         row_ids = self.rows["source_row_id"].to_numpy()
         for start in range(0, len(self.rows), size):
             batch = []
+            # one micro-batch at a time: a whole test window (3 M rows) would not fit in memory as dicts
+            values = features.iloc[start:start + size].to_dict("records")
             for i in range(start, min(start + size, len(self.rows))):
                 d = str(self.device_of[i])
                 event_id = str(uuid.uuid5(self._uuid_ns, str(i)))   # deterministic per seed
@@ -54,7 +56,7 @@ class _Replay:
                     "trace_id": event_id,
                     "timestamp": REPLAY_EPOCH + timedelta(seconds=float(self.offsets[i])),
                     "sequence_number": sequence[d],
-                    "values": values[i],
+                    "values": values[i - start],
                     "source_file": self.source_file,
                     "source_row_id": int(row_ids[i]),
                     "attack_label": int(labels[i]),
@@ -96,17 +98,21 @@ class RealtimeReplay(_Replay):
     the first N events in replay time: a contiguous window, so the kept events still have their real gaps.
     `replicas` > 1 splits each real device's stream round-robin over that many devices of the same type
     (`<device>#000`, `<device>#001`, ...): the device count grows while the messages and their timing stay the same
-    (device-scaling experiment).
+    (device-scaling experiment). `offsets_us` replaces the overlaid session offsets, e.g. with the timeline layout of
+    src/edge/feature_extraction.replay_offsets (time-window features).
     """
 
     def __init__(self, rows: pd.DataFrame, speed: float = 1.0, seed: int = 0, source_file: str = "",
-                 limit: int | None = None, replicas: int = 1):
+                 limit: int | None = None, replicas: int = 1, offsets_us: np.ndarray | None = None):
         if speed <= 0:
             raise ValueError("speed must be positive")
         if replicas < 1:
             raise ValueError("replicas must be at least 1")
-        start = rows.groupby(["capture", "session"]).ts_us.transform("min")
-        offset_us = (rows.ts_us - start).to_numpy(dtype=np.int64)
+        if offsets_us is None:
+            start = rows.groupby(["capture", "session"]).ts_us.transform("min")
+            offset_us = (rows.ts_us - start).to_numpy(dtype=np.int64)
+        else:
+            offset_us = np.asarray(offsets_us, dtype=np.int64)
         order = np.lexsort((rows.packet_no.to_numpy(), pd.factorize(rows.capture, sort=True)[0], offset_us))[:limit]
         self.rows = rows.iloc[order].reset_index(drop=True)
         self.features = feature_columns(rows)

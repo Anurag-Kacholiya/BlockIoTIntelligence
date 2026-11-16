@@ -6,6 +6,8 @@
                                                                 # another view's models on a view's test split
   python scripts/run_realistic_eval.py lodo [--devices d1 d2]   # leave-one-device-out, every normal sensor
   python scripts/run_realistic_eval.py replay [--rows N] [--speed S] [--blockchain batch]
+  python scripts/run_realistic_eval.py lodo --view real_time_windows --out realistic_windows   # with window features
+  python scripts/run_realistic_eval.py replay --view real_time_windows --layout timeline --rows 0   # whole window
 
 Train the views first:  BLOCKIOT_VIEW=real_time python scripts/train_models.py  (and real_random).
 Writes experiments/results/realistic/*.csv and *.json; replay runs also go to exp_*_realistic_replay.csv.
@@ -86,7 +88,7 @@ def score(layer: str, model, features: list[str], test: pd.DataFrame, tag: dict)
 def offline(views: list[str], out: str = "realistic", model_view: str | None = None) -> None:
     """Each view's deployed models on its whole test split; with `model_view`, that view's models instead (they
     must not have trained on any of the test rows: e.g. real_time models on real_time_uncapped, whose test window is
-    the same)."""
+    the same). Results for one `model_view` go to one folder: score all its views in one call."""
     paths = load_config("datasets")["paths"]
     metrics, devices, classes, models = [], [], [], {}
     for view in views:
@@ -107,20 +109,30 @@ def offline(views: list[str], out: str = "realistic", model_view: str | None = N
     if model_view:
         out = out / f"models_{model_view}"
         out.mkdir(parents=True, exist_ok=True)
+        record = out / "offline.json"
+        previous = json.loads(record.read_text()).get("views") if record.exists() else None
+        if previous is not None and previous != views:
+            raise ValueError(f"{out} holds {previous}: score every view for these models in one call")
     pd.DataFrame(metrics).to_csv(out / "offline_metrics.csv", index=False)
     pd.DataFrame(devices).to_csv(out / "offline_false_alarms_by_device.csv", index=False)
     pd.DataFrame(classes).to_csv(out / "offline_detection_by_class.csv", index=False)
     (out / "offline.json").write_text(json.dumps(
-        {"models": models, "git_commit": git_commit(), "config_hash": config_hash("datasets", "models")}, indent=2))
+        {"models": models, "views": views, "git_commit": git_commit(),
+         "config_hash": config_hash("datasets", "models")}, indent=2))
 
 
-def lodo(devices: list[str] | None, seed: int) -> None:
-    """Split C: per sensor, train every layer without its normal traffic; measure false alarms on it."""
+CANONICAL = {"real_time": "real", "real_time_windows": "real_windows"}     # view -> its rows of every partition
+
+
+def lodo(devices: list[str] | None, seed: int, view: str = "real_time", out: str = "realistic") -> None:
+    """Split C: per sensor, train every layer without its normal traffic; measure false alarms on it. `view` gives
+    the rows and features (real_time_windows: with the time-window features)."""
     cfg, paths = load_config("models"), load_config("datasets")["paths"]
-    canonical = read_parquet(resolve(paths["splits"]) / "real" / "canonical.parquet")
+    canonical_path = resolve(paths["splits"]) / CANONICAL[view] / "canonical.parquet"
+    canonical = read_parquet(canonical_path)
     cuts = read_parquet(resolve(paths["splits"]) / "real" / "session_cuts.parquet")
-    manifest = json.loads((resolve(paths["manifests"]) / "real_time_preparation.json").read_text())
-    os.environ["BLOCKIOT_VIEW"] = "real_time"
+    manifest = json.loads((resolve(paths["manifests"]) / f"{view}_preparation.json").read_text())
+    os.environ["BLOCKIOT_VIEW"] = view
     cloud_family = DeployedModel(Layer.CLOUD).record["family"]      # the family selected on the time split
     devices = devices or sorted(canonical.loc[canonical.Attack_label == 0, "device_id"].unique())
 
@@ -169,23 +181,27 @@ def lodo(devices: list[str] | None, seed: int) -> None:
                   f"attack DR={rows[-1]['attack_detection_rate']:.4f}", flush=True)
         print(f"  fold {device}: {time.time() - t0:.0f}s", flush=True)
 
-    out = out_dir()
+    out = out_dir(out)
     suffix = "" if devices is None or len(devices) > 1 else f"_{devices[0]}"
     pd.DataFrame(rows).to_csv(out / f"lodo{suffix}.csv", index=False)
     pd.DataFrame(classes).to_csv(out / f"lodo_mistaken_for{suffix}.csv", index=False)
     pd.DataFrame(per_device).to_csv(out / f"lodo_false_alarms_by_device{suffix}.csv", index=False)
     (out / f"lodo{suffix}.json").write_text(json.dumps(
-        {"seed": seed, "cloud_family": cloud_family, "canonical_hash": manifest["canonical_hash"],
+        {"seed": seed, "cloud_family": cloud_family, "view": view,
+         "canonical_hash": json.loads(canonical_path.with_suffix(".manifest.json").read_text())["file_hash"],
          "max_train_rows": cfg["training"].get("max_train_rows"), "git_commit": git_commit(),
          "config_hash": config_hash("datasets", "models")}, indent=2))
 
 
-def replay(rows: int, speed: float, blockchain: str | None, seed: int, edges: int, fogs: int) -> None:
+def replay(rows: int, speed: float, blockchain: str | None, seed: int, edges: int, fogs: int,
+           view: str = "real_time", layout: str = "overlay") -> None:
+    """rows=0 streams the whole test window."""
     from src.pipeline import run
 
-    os.environ["BLOCKIOT_VIEW"] = "real_time"
-    result = run(experiment="realistic_replay", blockchain=blockchain, n_rows=rows, replay="realistic", speed=speed,
-                 seed=seed, edges=edges, fogs=fogs)
+    os.environ["BLOCKIOT_VIEW"] = view
+    name = "realistic_replay" + ("" if (view, layout) == ("real_time", "overlay") else f"_{view}_{layout}")
+    result = run(experiment=name, blockchain=blockchain, n_rows=rows or 10**12, replay="realistic", speed=speed,
+                 seed=seed, edges=edges, fogs=fogs, layout=layout)
     path = write_results(result, "realistic_replay")
     print(f"processed {result['events_processed']:,}/{result['events_in']:,} events from "
           f"{result['topology']['devices']} devices; replay span {result['replay']['replay_seconds']:.1f}s "
@@ -206,20 +222,24 @@ def main() -> None:
     p = sub.add_parser("lodo")
     p.add_argument("--devices", nargs="+", default=None)
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--view", choices=list(CANONICAL), default="real_time")
+    p.add_argument("--out", default="realistic", help="experiments/results/<out>/")
     p = sub.add_parser("replay")
-    p.add_argument("--rows", type=int, default=200_000)
+    p.add_argument("--rows", type=int, default=200_000, help="0: the whole test window")
     p.add_argument("--speed", type=float, default=1.0)
     p.add_argument("--blockchain", choices=["per_event", "batch"], default=None)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--edges", type=int, default=None)
     p.add_argument("--fogs", type=int, default=None)
+    p.add_argument("--view", default="real_time", help="a time-split view, e.g. real_time_windows")
+    p.add_argument("--layout", choices=["overlay", "timeline"], default="overlay")
     args = parser.parse_args()
     if args.cmd == "offline":
         offline(args.views, args.out, args.models)
     elif args.cmd == "lodo":
-        lodo(args.devices, args.seed)
+        lodo(args.devices, args.seed, args.view, args.out)
     else:
-        replay(args.rows, args.speed, args.blockchain, args.seed, args.edges, args.fogs)
+        replay(args.rows, args.speed, args.blockchain, args.seed, args.edges, args.fogs, args.view, args.layout)
 
 
 if __name__ == "__main__":

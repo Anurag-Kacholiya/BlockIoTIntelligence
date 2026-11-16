@@ -114,7 +114,8 @@ Full details and the plan: [final/01_real_timestamps_device_identity.md](final/0
   edge, and ~100% on Modbus (provisional).
 
 ### New experiments this data enables
-- Real time-window features at the edge and fog (1, 5, 30, 60 s), using real timestamps.
+- Real time-window features at the edge and fog (1, 5, 30, 60 s), using real timestamps. *(Done 16 Nov 2026,
+  §4.7: built and evaluated, not adopted.)*
 - **Generalisation to unseen devices:** train on some sensors, test on others.
 - Scaling with real per-device traffic rates instead of random assignment.
 
@@ -193,3 +194,21 @@ The gateway's traffic forecaster ([final/03_ai_driven_blockchain.md](final/03_ai
 
 The test window is never used for training or model choice.
 
+
+### 4.7 Time-window features (add-on after task 1): what they are computed from
+
+Per device, over the last 1, 5, 30 and 60 s of real time: message counts, gaps between messages and TCP payload sizes
+(21 derived features; [final/01a_time_window_features.md](final/01a_time_window_features.md)). They are computed on
+**all** labelled packets of each time-split window, before de-duplication and sampling, then joined to dataset v2's
+rows:
+
+| Window | Packets the windows are computed on | Dataset v2 rows that get them |
+|---|---:|---:|
+| Train | 14,701,691 | 1,190,684 |
+| Validation | 3,150,366 | 286,353 |
+| Test | 3,150,383 | 280,919 |
+
+- **Timeline:** each device's sessions run back to back, and the 14 attack captures (17 sessions) happen one at a time
+  over the attacked device's own traffic, never together.
+- **Not used by the deployed models.** On this data they identify the device (all attacks are on one device) and the
+  recording (each attack captured on its own); see the add-on's §10.
