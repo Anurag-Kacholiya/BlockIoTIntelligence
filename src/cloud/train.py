@@ -10,9 +10,10 @@ import json
 import time
 from dataclasses import dataclass
 
+import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedShuffleSplit
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeClassifier
@@ -21,6 +22,7 @@ from src.cloud.evaluate import classification_metrics
 from src.cloud.model_registry import layer_dir, save_model
 from src.common.config import active_view, load_config, resolve
 from src.common.schemas import Layer, ModelMetadata
+from src.common.storage import read_columns
 from src.edge.preprocessing import build_preprocessor
 
 FAMILIES = {
@@ -48,8 +50,11 @@ def load_training_data(seed: int) -> TrainingData:
     view = active_view()
     split_dir = resolve(paths["splits"]) / view
     manifest = json.loads((resolve(paths["manifests"]) / f"{view}_preparation.json").read_text())
-    train = pd.read_parquet(split_dir / "train.parquet")
-    validation = pd.read_parquet(split_dir / "validation.parquet")
+    layer_features = {k: v["features"] for k, v in manifest["views"].items()}
+    # Only the columns a model uses: the uncapped splits (11 M training rows) would not fit in memory whole.
+    columns = [*dict.fromkeys(c for f in layer_features.values() for c in f), *TARGET_BY_TASK.values()]
+    train = read_columns(split_dir / "train.parquet", columns)
+    validation = read_columns(split_dir / "validation.parquet", columns)
     return TrainingData(
         view=view,
         train=cap_train_rows(train, seed),
@@ -57,15 +62,18 @@ def load_training_data(seed: int) -> TrainingData:
         train_hash=manifest["file_hashes"]["splits/train"],
         numeric=manifest["cleaning"]["numeric_columns"],
         categorical=manifest["cleaning"]["categorical_columns"],
-        layer_features={k: v["features"] for k, v in manifest["views"].items()},
+        layer_features=layer_features,
     )
 
 
 def cap_train_rows(train: pd.DataFrame, seed: int) -> pd.DataFrame:
-    """Stratified sample of at most training.max_train_rows rows, to keep laptop runs short."""
+    """Stratified sample of at most training.max_train_rows rows, to keep laptop runs short. The same draw as
+    train_test_split(train, train_size=cap, stratify=Attack_type), without copying the rows left out."""
     cap = load_config("models")["training"].get("max_train_rows")
     if cap and len(train) > cap:
-        train, _ = train_test_split(train, train_size=cap, stratify=train["Attack_type"], random_state=seed)
+        draw = StratifiedShuffleSplit(n_splits=1, train_size=cap, test_size=len(train) - cap, random_state=seed)
+        rows, _ = next(draw.split(np.zeros(len(train)), train["Attack_type"]))
+        train = train.take(rows)
     return train
 
 

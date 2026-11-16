@@ -1,0 +1,46 @@
+temperature_humidity   unique=1,400,505  split A rows=1,373,741  (6s)
+distance               unique=  943,050  split A rows=  858,356  (11s)
+ph_value               unique=  598,629  split A rows=  530,571  (15s)
+heart_rate             unique=  139,418  split A rows=  120,725  (18s)
+water_level            unique=1,844,871  split A rows=1,672,856  (29s)
+ir_receiver            unique=1,074,749  split A rows=  953,982  (37s)
+sound_sensor           unique=1,231,267  split A rows=1,097,253  (47s)
+flame_sensor           unique=  877,602  split A rows=  773,721  (57s)
+modbus                 unique=  158,197  split A rows=  156,089  (64s)
+soil_moisture          unique=  932,181  split A rows=  823,780  (75s)
+backdoor               unique=   24,032  split A rows=   24,026  (82s)
+ddos_http              unique=  214,680  split A rows=  206,029  (90s)
+ddos_icmp              unique=  346,904  split A rows=  131,074  (102s)
+ddos_tcp               unique=2,018,945  split A rows=2,018,939  (120s)
+ddos_udp               unique=3,215,516  split A rows=3,215,511  (146s)
+mitm                   unique=      414  split A rows=      406  (159s)
+os_fingerprinting      unique=      860  split A rows=      853  (172s)
+password               unique=1,020,417  split A rows=1,003,136  (190s)
+port_scanning          unique=   19,983  split A rows=   19,977  (203s)
+ransomware             unique=    9,695  split A rows=    9,689  (217s)
+sql_injection          unique=   50,894  split A rows=   50,826  (230s)
+uploading              unique=   36,998  split A rows=   36,807  (243s)
+vulnerability_scanner  unique=  145,552  split A rows=  145,541  (257s)
+xss                    unique=   15,080  split A rows=   15,067  (270s)
+real_time_uncapped: {'train': 11233222, 'validation': 2556389, 'test': 2530828}  overlap={'validation': 311695, 'test': 309099}
+real_random_uncapped: {'train': 10667258, 'validation': 2285842, 'test': 2285855}  overlap={'validation': 21628, 'test': 21667}
+done in 304.1 s
+== /usr/bin/time -l
+      305.69 real       291.84 user        25.76 sys
+          5649317888  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            12471275  page reclaims
+                1577  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 970  voluntary context switches
+              163098  involuntary context switches
+       2187014539958  instructions retired
+       1311333294561  cycles elapsed
+          9772608072  peak memory footprint

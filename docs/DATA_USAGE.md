@@ -146,6 +146,17 @@ Details, decisions and results: [final/01_real_timestamps_device_identity.md §1
 - Split A (random): 1,191,264 / 255,271 / 255,272. Split B (time): 1,190,684 / 286,353 / 280,919.
   Split C (leave-one-device-out): built per sensor from `data/splits/real/canonical.parquet`.
 
+**Why not all 16.3 M de-duplicated rows?** 99% of them are normal traffic and six large attacks, while MITM has 414
+rows. The cap gives the 8 smaller attack classes all their rows and every sensor the same share. Checked on
+16 Nov 2026 ([final/01 §10.11](final/01_real_timestamps_device_identity.md#1011-without-the-per-class-cap-all-163-million-de-duplicated-rows-16-nov-2026)):
+- **The results hold on all the data.** The time-split models, scored on all 2,530,828 test rows of the uncapped
+  split, keep every class's recall within 0.003 and every sensor's false-alarm rate within 0.3 points.
+- **Training without the cap is worse for rare classes.** With the same 300,000-row training sample, MITM gets 9 rows
+  instead of 85. Multiclass macro-F1 falls 5 points under the random split (cloud 0.900 → 0.850), while false
+  alarms on normal traffic fall.
+- The uncapped splits (`real_time_uncapped`: 11,233,222 / 2,556,389 / 2,530,828; `real_random_uncapped`:
+  10,667,258 / 2,285,842 / 2,285,855) are built by `scripts/build_uncapped_dataset.py`.
+
 ### 4.3 Corrections to the mid-term data, found in task 1
 - **Every UDP row in the publisher's CSVs is misaligned** (multi-valued fields joined with the CSV comma). In
   the DNN file this covers all 121,568 DDoS_UDP and 1,214 MITM rows, and 1,845 Normal DNS rows. Mid-term

@@ -1,0 +1,14 @@
+{
+  "models": {
+    "real_time_uncapped/device": "device-decision_tree-6ca0d600fd8b",
+    "real_time_uncapped/edge": "edge-random_forest-bf6e55e0079b",
+    "real_time_uncapped/fog": "fog-random_forest-8973b7ab0dc0",
+    "real_time_uncapped/cloud": "cloud-random_forest-1c383eef1d1f",
+    "real_random_uncapped/device": "device-decision_tree-133ea663508d",
+    "real_random_uncapped/edge": "edge-random_forest-655bd9565fbf",
+    "real_random_uncapped/fog": "fog-random_forest-8993d3ee8961",
+    "real_random_uncapped/cloud": "cloud-random_forest-e825a209bc45"
+  },
+  "git_commit": "533f22d66bad2d1c962ee92b53113e199c138dda",
+  "config_hash": "313f3c31c9b1391bc96fbfe3c5bd2962ab888376c1a9743d0e5ab234bf307138"
+}

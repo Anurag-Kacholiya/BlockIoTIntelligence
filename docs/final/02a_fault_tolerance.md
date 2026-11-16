@@ -346,7 +346,7 @@ Figure 18.
 | Messages lost / failed transactions | 0 / 0 | 0 / 0 |
 | Client failover | 3–4 ms after the crash | when the client first needed its node: 95.6 s after the crash (batch, after the halt) or 0.25 s (per-event); it skipped node 3 while that was down |
 | Restarted node back in sync | 9.9–10.8 s | node 3: 4.8–5.6 s; node 2, which missed 86–107 blocks: 12.5–16.5 s |
-| Rest of the stream | 1 block/s again | 0.4 blocks/s with 3 of 4, ~7 s per message; the stream took 312 s instead of 111 s (per-event 356 s instead of 159 s) |
+| Rest of the stream | 1 block/s again | 0.4 blocks/s with 3 of 4, ~7 s per message; the last message arrived after 312 s instead of 110 s (per-event 356 s instead of 158 s) |
 
 **What this shows:**
 

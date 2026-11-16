@@ -1,0 +1,318 @@
+{
+  "source": {
+    "source_file": "data/standardized/events/<capture>.parquet (24 Edge-IIoTset captures, tshark re-extraction)",
+    "source_hash": "sha256:0e39a8d1c35a8cb1221c0f5da412a5a707a28e8a3f9e781f878f2144f2da285a",
+    "captures": {
+      "temperature_humidity": "sha256:956bf077485ff82c1b8fbbc88adce2350e1b39fa9fa6447c9c1069d08668896c",
+      "distance": "sha256:2b86b9cc12582f22969dcee7eb52a230fda8128696206915592cfc6423403750",
+      "ph_value": "sha256:69565b360558bef27a6318ca07cbdc3a127916ba5a497a6614c2366bd4c87c4e",
+      "heart_rate": "sha256:bff2678c894569344ef8a0c30395bf39877a6090cec95f6fdc6fa217bdfd2180",
+      "water_level": "sha256:67941bd8c3c33b4590fd57618d078cb4fb67a32b84764fea4c8116127554926e",
+      "ir_receiver": "sha256:872acff74be407e7e1790903ae7330c2acddab6992cf7ff4cad04a386548de96",
+      "sound_sensor": "sha256:349fd0255ed87af2a685ed170f762361500d27a6ec13b25772522536c75039f8",
+      "flame_sensor": "sha256:f0982c9fe55a6055602e88ed1d0e647052fc4a4828d4bbd838ced8d7516e6adc",
+      "modbus": "sha256:3dfd5bbdb2f28cf16331596551d3f3c24eb4e5d10168fe0cc11dd88e0d080f2c",
+      "soil_moisture": "sha256:21cc7c9455be30bf361eca13a4c8b8abb344c0696ec0a41bc8556527880856cb",
+      "backdoor": "sha256:3a241e2d00abe34c12e2fdc1eaa9542ff19c763a40d9f4b7c79145f3de3a5616",
+      "ddos_http": "sha256:e760de8b025ecb91b1022cfb2c56a030f32194478571c0dc0775d6f386906fb7",
+      "ddos_icmp": "sha256:90ecf0d73079fdaae24ecfdeb5230c77617ef5fa7100826ad7cabe94d57d668e",
+      "ddos_tcp": "sha256:33407dcd35541bf2fca8329badba608f1c3321e402d72a11fc8331cc87151c0b",
+      "ddos_udp": "sha256:1bc749904216b0e0c597ea37b9886cbfe93823e9a3dfd3fc379b430d22ed5c07",
+      "mitm": "sha256:6cc0c189882fdfbc61e93fab65771fcb20f47b98eddbf93a6d0d6841a5a7d968",
+      "os_fingerprinting": "sha256:26315273084f18601a573f74eb6836bf33b67b69290780cf5e8c57bbbd5d1a25",
+      "password": "sha256:b08acc61da22c8b1cc970fca0444f70f55311b356f511175aee0dba3caf9e7d5",
+      "port_scanning": "sha256:f4c3a11f40759899d22db45caa27a45d743c9005e193669a5d5d9d50c381aea4",
+      "ransomware": "sha256:4ee50e42ecefa93424411cc9a4c95afc41edd8435acd819cd57d5908e476573c",
+      "sql_injection": "sha256:f00c7e1748e063e328863ea1440634c1ce442704c6ff1e549e3d0bde6000b53e",
+      "uploading": "sha256:c5014aba75e7762985d47eeba34f7e8e3ec83bcccfc52d3547ca39eadc11827b",
+      "vulnerability_scanner": "sha256:3ed7578fbd47385da5e70b962e9d81549345229ebf94deb248ee4806802956f3",
+      "xss": "sha256:642a335e2c930a3b869b41ebc673debd54df7bafe8a62a7f236e58b8a87ea891"
+    }
+  },
+  "preprocessing_version": "2.0.0-uncapped",
+  "seed": 42,
+  "config_hash": "5ac5de915e80514fbf98390b889ba4f3a9599cbed7fafe9d4526dd05af36a42b",
+  "max_rows_per_stratum": null,
+  "git_commit": "533f22d66bad2d1c962ee92b53113e199c138dda",
+  "per_capture": {
+    "temperature_humidity": {
+      "rows_labelled": 1629749,
+      "rows_after_dedup": 1400505,
+      "random_split_rows": 1373741,
+      "time_train": 965062,
+      "time_validation": 223838,
+      "time_test": 211605,
+      "random_train": 961618,
+      "random_validation": 206061,
+      "random_test": 206062
+    },
+    "distance": {
+      "rows_labelled": 1143948,
+      "rows_after_dedup": 943050,
+      "random_split_rows": 858356,
+      "time_train": 655059,
+      "time_validation": 143963,
+      "time_test": 144028,
+      "random_train": 600849,
+      "random_validation": 128753,
+      "random_test": 128754
+    },
+    "ph_value": {
+      "rows_labelled": 759665,
+      "rows_after_dedup": 598629,
+      "random_split_rows": 530571,
+      "time_train": 416797,
+      "time_validation": 90942,
+      "time_test": 90890,
+      "random_train": 371399,
+      "random_validation": 79586,
+      "random_test": 79586
+    },
+    "heart_rate": {
+      "rows_labelled": 170435,
+      "rows_after_dedup": 139418,
+      "random_split_rows": 120725,
+      "time_train": 97500,
+      "time_validation": 20961,
+      "time_test": 20957,
+      "random_train": 84507,
+      "random_validation": 18109,
+      "random_test": 18109
+    },
+    "water_level": {
+      "rows_labelled": 2302497,
+      "rows_after_dedup": 1844871,
+      "random_split_rows": 1672856,
+      "time_train": 1272508,
+      "time_validation": 286382,
+      "time_test": 285981,
+      "random_train": 1170999,
+      "random_validation": 250928,
+      "random_test": 250929
+    },
+    "ir_receiver": {
+      "rows_labelled": 1308238,
+      "rows_after_dedup": 1074749,
+      "random_split_rows": 953982,
+      "time_train": 743901,
+      "time_validation": 165498,
+      "time_test": 165350,
+      "random_train": 667787,
+      "random_validation": 143097,
+      "random_test": 143098
+    },
+    "sound_sensor": {
+      "rows_labelled": 1513318,
+      "rows_after_dedup": 1231267,
+      "random_split_rows": 1097253,
+      "time_train": 852504,
+      "time_validation": 189450,
+      "time_test": 189313,
+      "random_train": 768077,
+      "random_validation": 164588,
+      "random_test": 164588
+    },
+    "flame_sensor": {
+      "rows_labelled": 1070510,
+      "rows_after_dedup": 877602,
+      "random_split_rows": 773721,
+      "time_train": 608162,
+      "time_validation": 134884,
+      "time_test": 134556,
+      "random_train": 541604,
+      "random_validation": 116058,
+      "random_test": 116059
+    },
+    "modbus": {
+      "rows_labelled": 159514,
+      "rows_after_dedup": 158197,
+      "random_split_rows": 156089,
+      "time_train": 110876,
+      "time_validation": 23764,
+      "time_test": 23557,
+      "random_train": 109262,
+      "random_validation": 23413,
+      "random_test": 23414
+    },
+    "soil_moisture": {
+      "rows_labelled": 1200751,
+      "rows_after_dedup": 932181,
+      "random_split_rows": 823780,
+      "time_train": 646662,
+      "time_validation": 142751,
+      "time_test": 142768,
+      "random_train": 576646,
+      "random_validation": 123567,
+      "random_test": 123567
+    },
+    "backdoor": {
+      "rows_labelled": 24862,
+      "rows_after_dedup": 24032,
+      "random_split_rows": 24026,
+      "time_train": 16840,
+      "time_validation": 3592,
+      "time_test": 3600,
+      "random_train": 16818,
+      "random_validation": 3604,
+      "random_test": 3604
+    },
+    "ddos_http": {
+      "rows_labelled": 229022,
+      "rows_after_dedup": 214680,
+      "random_split_rows": 206029,
+      "time_train": 148295,
+      "time_validation": 33649,
+      "time_test": 32736,
+      "random_train": 144220,
+      "random_validation": 30904,
+      "random_test": 30905
+    },
+    "ddos_icmp": {
+      "rows_labelled": 2914354,
+      "rows_after_dedup": 346904,
+      "random_split_rows": 131074,
+      "time_train": 131061,
+      "time_validation": 113545,
+      "time_test": 102298,
+      "random_train": 91751,
+      "random_validation": 19661,
+      "random_test": 19662
+    },
+    "ddos_tcp": {
+      "rows_labelled": 2020120,
+      "rows_after_dedup": 2018945,
+      "random_split_rows": 2018939,
+      "time_train": 1413178,
+      "time_validation": 302769,
+      "time_test": 302998,
+      "random_train": 1413257,
+      "random_validation": 302841,
+      "random_test": 302841
+    },
+    "ddos_udp": {
+      "rows_labelled": 3215732,
+      "rows_after_dedup": 3215516,
+      "random_split_rows": 3215511,
+      "time_train": 2250845,
+      "time_validation": 482342,
+      "time_test": 482329,
+      "random_train": 2250857,
+      "random_validation": 482327,
+      "random_test": 482327
+    },
+    "mitm": {
+      "rows_labelled": 1229,
+      "rows_after_dedup": 414,
+      "random_split_rows": 406,
+      "time_train": 336,
+      "time_validation": 70,
+      "time_test": 8,
+      "random_train": 284,
+      "random_validation": 61,
+      "random_test": 61
+    },
+    "os_fingerprinting": {
+      "rows_labelled": 1001,
+      "rows_after_dedup": 860,
+      "random_split_rows": 853,
+      "time_train": 585,
+      "time_validation": 139,
+      "time_test": 136,
+      "random_train": 597,
+      "random_validation": 128,
+      "random_test": 128
+    },
+    "password": {
+      "rows_labelled": 1053385,
+      "rows_after_dedup": 1020417,
+      "random_split_rows": 1003136,
+      "time_train": 708489,
+      "time_validation": 156025,
+      "time_test": 155903,
+      "random_train": 702195,
+      "random_validation": 150470,
+      "random_test": 150471
+    },
+    "port_scanning": {
+      "rows_labelled": 22564,
+      "rows_after_dedup": 19983,
+      "random_split_rows": 19977,
+      "time_train": 13939,
+      "time_validation": 3015,
+      "time_test": 3029,
+      "random_train": 13983,
+      "random_validation": 2997,
+      "random_test": 2997
+    },
+    "ransomware": {
+      "rows_labelled": 10925,
+      "rows_after_dedup": 9695,
+      "random_split_rows": 9689,
+      "time_train": 6772,
+      "time_validation": 1461,
+      "time_test": 1462,
+      "random_train": 6782,
+      "random_validation": 1453,
+      "random_test": 1454
+    },
+    "sql_injection": {
+      "rows_labelled": 51203,
+      "rows_after_dedup": 50894,
+      "random_split_rows": 50826,
+      "time_train": 35609,
+      "time_validation": 7652,
+      "time_test": 7633,
+      "random_train": 35578,
+      "random_validation": 7624,
+      "random_test": 7624
+    },
+    "uploading": {
+      "rows_labelled": 37634,
+      "rows_after_dedup": 36998,
+      "random_split_rows": 36807,
+      "time_train": 25840,
+      "time_validation": 5586,
+      "time_test": 5572,
+      "random_train": 25764,
+      "random_validation": 5521,
+      "random_test": 5522
+    },
+    "vulnerability_scanner": {
+      "rows_labelled": 145869,
+      "rows_after_dedup": 145552,
+      "random_split_rows": 145541,
+      "time_train": 101863,
+      "time_validation": 21840,
+      "time_test": 21849,
+      "random_train": 101878,
+      "random_validation": 21831,
+      "random_test": 21832
+    },
+    "xss": {
+      "rows_labelled": 15915,
+      "rows_after_dedup": 15080,
+      "random_split_rows": 15067,
+      "time_train": 10539,
+      "time_validation": 2271,
+      "time_test": 2270,
+      "random_train": 10546,
+      "random_validation": 2260,
+      "random_test": 2261
+    }
+  },
+  "constant_columns_values_in_all_rows": {
+    "icmp.unused": [
+      "0.0"
+    ],
+    "http.tls_port": [
+      "0.0"
+    ],
+    "mqtt.conack.flags": [
+      "0.0"
+    ],
+    "mqtt.msg_decoded_as": [
+      "0.0"
+    ]
+  },
+  "seconds": 304.1
+}

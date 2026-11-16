@@ -322,7 +322,7 @@ replicas).
 | 250 | 233 | 80.7 | 61.2 | 60.3 | 68,713 | 94.3 |
 | 500 | 136 | 69.5 | 59.5 | 58.2 | 96,304 | 140.6 |
 
-Per-event gas per message is 161,618 at every point.
+Per-event gas per message is 161,618 (±1, from the audit records) at every point.
 
 #### On one instant-block node, Merkle batch throughput falls 15×
 From 2,035 to 136 msg/s as devices go from 10 to 500.

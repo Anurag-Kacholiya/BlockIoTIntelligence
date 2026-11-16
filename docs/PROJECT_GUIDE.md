@@ -285,7 +285,7 @@ functionality exists."
 - A **device simulator** replays held-out test rows as live traffic from N logical devices.
 - **Edge, fog and cloud services** process the stream and measure accuracy and time at every step.
 
-Result: 200,000 unseen events processed at ~12,000 events per second with 96–97% accuracy at edge, fog
+Result: 200,000 unseen events processed at ~12,700 events per second with 96–97% accuracy at edge, fog
 and cloud.
 
 ### Step 6 — Phases 2 to 6: adding the blockchain
@@ -328,6 +328,8 @@ real values from the 24 packet captures:
 7. **Retrained and re-evaluated** every layer.
 8. **The other experiments re-run on the realistic replay** (finished 3 Nov 2026): tampering in transit, the 8
    security attacks, the mode comparison and scaling to 500 devices.
+9. **Checked without the per-class cap** (16 Nov 2026): all 16.3 million de-duplicated rows instead of 1.76 million.
+   The reported results hold on every test row; training without the cap is worse for rare attack classes.
 
 Details and results: [final/01_real_timestamps_device_identity.md §10](final/01_real_timestamps_device_identity.md#10-implementation-and-results-28-oct-2026)
 (step 8 in §10.10).
@@ -495,7 +497,7 @@ These are used by every layer. Per the ADR, this folder must not contain any lay
 | `qbft.py` | Builds, starts, checks and stops a private network of 4 Besu validators with QBFT consensus (final task 2); crashes and restarts single validators (fault-tolerance add-on) | A real multi-node blockchain: blocks need 3 of 4 validators |
 | `faults.py` | Fault schedule and injector: takes a device, edge, fog, the cloud or a validator down and back up while a run streams, logging every action (fault-tolerance add-on) | Experiment F: what each failure costs and how the system recovers |
 | `metrics.py` | Times each layer and measures CPU and memory | Produces the latency and resource numbers |
-| `storage.py` | Saves data as Parquet files, each with a "manifest" (fingerprint, row count, git commit); refuses to load a file whose fingerprint changed | Off-chain storage with proof the data wasn't altered |
+| `storage.py` | Saves data as Parquet files, each with a "manifest" (fingerprint, row count, git commit); refuses to load a file whose fingerprint changed; reads only the columns a model needs, decoding each distinct text value once, so 10-million-row splits fit in memory | Off-chain storage with proof the data wasn't altered |
 | `logging.py` | Structured (JSON) log messages | Makes logs machine-readable |
 
 ### 6.5 `src/data/` — preparing the dataset
@@ -595,7 +597,8 @@ models).
 | `validate_tshark_extraction.py` | Final task 1: compares tshark's features with the publisher's CSVs row by row | ~10 min |
 | `build_realistic_events.py` | Final task 1: 24 packet captures → per-packet event tables with real time, session and device | ~15 min |
 | `build_realistic_dataset.py` | Final task 1: dataset v2 and its random and time splits | ~5 min |
-| `run_realistic_eval.py` | Final task 1: test-split metrics, leave-one-device-out, realistic replay runs | minutes to hours (LODO) |
+| `build_uncapped_dataset.py` | Final task 1 follow-up: dataset v2's splits without the 100,000-rows-per-class cap (16.3 M rows), streamed one capture at a time | ~5 min |
+| `run_realistic_eval.py` | Final task 1: test-split metrics (`--out`, `--models` to score another view's models), leave-one-device-out, realistic replay runs | minutes to hours (LODO) |
 | `run_final_task1.sh` | Final task 1: reproduces everything (`--step8-only`: the experiments re-run on the replay, ~30 min) | hours |
 | `setup_besu.py` | Final task 2: installs the pinned, checksum-verified Besu release into `tools/besu` | ~1 min |
 | `run_multinode.py` | Final task 2: `check` (4-validator network, cross-node read), `run` (experiment groups T2.1–T2.4) | ~1.5 h for `run` |
@@ -606,7 +609,7 @@ models).
 | `run_ai_blockchain.py` | Final task 3: `simulate` (every commit policy over the whole gas–latency trade-off, offline), `run` (live groups T3.1–T3.5; `--groups`, `--resume`) | ~1 min / ~50 min |
 | `run_final_task3.sh` | Final task 3: reproduces every result and figure | ~1 h |
 
-### 6.9 `tests/` — automated checks (119 tests, all passing)
+### 6.9 `tests/` — automated checks (123 tests, all passing)
 
 Run with `make test` (or `.venv/bin/python -m pytest`). They prove the code does what it claims.
 
@@ -621,7 +624,7 @@ Run with `make test` (or `.venv/bin/python -m pytest`). They prove the code does
 | `unit/test_raw_normalize.py` | Hex and True/False decoding; shifted (misaligned) rows are detected |
 | `unit/test_timestamps.py` | CSV row ↔ packet matching: UTC+1, IP filter, order resolution, ambiguity never guessed |
 | `unit/test_devices.py` | Every capture has a device; attacks map to the attacked segment; replay budget per capture |
-| `unit/test_splits.py` | Time split is ordered and survives sampling; held-out device never in training; mid-term split reproduced exactly |
+| `unit/test_splits.py` | Time split is ordered and survives sampling; held-out device never in training; mid-term split reproduced exactly; streamed de-duplication equals `drop_duplicates`; the training sample and the column reader give exactly the old rows and values |
 | `unit/test_simulator.py` | Realistic replay keeps real gaps and devices, hides dates; random replay unchanged |
 | `unit/test_model_registry_paths.py` | Dataset v2 models never replace the mid-term models |
 | `unit/test_multinode_client.py` | QBFT genesis; local signing with per-sender nonces; reads wait for confirmed writes on other nodes (and re-check the node after a failover); roles spread over nodes |
@@ -642,6 +645,8 @@ Run with `make test` (or `.venv/bin/python -m pytest`). They prove the code does
 | `external/edge_iiotset/raw/` | Extracted dataset: `Selected dataset for ML and DL/` (the two main CSVs), `Normal traffic/` (10 sensors, CSV + PCAP), `Attack traffic/` (14 attacks, CSV + PCAP), the dataset's paper and Readme | No (~10 GB) |
 | `metadata/` | `checksums.sha256` (fingerprint of every file), `dataset_card.yaml` (source, license, date, row counts), `*_feature_removal.csv` (every dropped column and why) | Yes (small, important) |
 | `splits/<dnn\|ml>/` | Cleaned train/validation/test Parquet files, each with a manifest | No (regenerable) |
+| `splits/real/`, `splits/real_time/`, `splits/real_random/` | Dataset v2 (final task 1): all its rows, session cut points, and splits B and A | No (regenerable) |
+| `splits/real_time_uncapped/`, `splits/real_random_uncapped/` | The same splits without the per-class cap, 16.3 M rows (~1 GB) | No (regenerable) |
 | `prepared/<layer>/<dnn\|ml>/` | Per-layer views of the splits | No (regenerable) |
 
 "dnn" and "ml" are the two versions of the dataset the publishers selected: **DNN** (2.2 million rows; our
@@ -655,8 +660,9 @@ One folder per layer (`device/`, `edge/`, `fog/`, `cloud/`). For each model:
   list, settings, validation scores and training time.
 - `current.json` says which model the layer currently uses.
 
-Dataset v2's models are in `models/real_time/<layer>/`. The gateway's traffic forecaster (final task 3) is a
-device-layer model of its own kind, in `models/real_time/device_forecaster/`.
+Dataset v2's models are in `models/real_time/<layer>/` and `models/real_random/<layer>/`; the models trained
+without the per-class cap in `models/real_time_uncapped/` and `models/real_random_uncapped/`. The gateway's traffic
+forecaster (final task 3) is a device-layer model of its own kind, in `models/real_time/device_forecaster/`.
 
 ### 6.12 `experiments/` — outputs and lineage
 
@@ -668,7 +674,9 @@ device-layer model of its own kind, in `models/real_time/device_forecaster/`.
 | `results/exp_integrity_accuracy.*` | Integrity-under-attack results |
 | `results/exp_security.csv`, `security-*.json` | Security experiment results |
 | `manifests/real_*_preparation.json`, `realistic_dataset.json`, `tshark_validation.json` | Final task 1: dataset v2 lineage and the tshark check |
+| `manifests/real_*_uncapped_preparation.json`, `realistic_dataset_uncapped.json` | Dataset v2 without the per-class cap: lineage and per-capture counts |
 | `results/realistic/` | Final task 1: test-split metrics, leave-one-device-out, integrity and security on the realistic replay |
+| `results/realistic_uncapped/` | Test-split metrics without the per-class cap; `models_<view>/` scores another view's models |
 | `results/realistic_replay-*.json` | Final task 1: 200,000-message realistic replay runs |
 | `results/final_task1/runs.jsonl` | Final task 1: comparison and scaling on the realistic replay |
 | `results/final_task2/` | Final task 2: every single-node and QBFT run (`runs.jsonl`) and security on QBFT |
@@ -795,7 +803,8 @@ device-layer model of its own kind, in `models/real_time/device_forecaster/`.
 
 **Final phase results** (dataset v2; details in the task documents):
 - **Final task 1, real timestamps and devices:** [final/01 §10](final/01_real_timestamps_device_identity.md#10-implementation-and-results-28-oct-2026),
-  with every experiment re-run on the realistic replay in §10.10.
+  with every experiment re-run on the realistic replay in §10.10. Without the per-class cap (§10.11), the time-split
+  models keep every class's recall within 0.003 on all 2.53 million test rows.
 - **Final task 2, 4 QBFT validators at one block per second:** [final/02 §10](final/02_multi_node_blockchain.md#10-implementation-and-results-3-nov-2026).
 
   | Chain (Merkle batch mode, 10,000 messages) | Message latency | Throughput |
@@ -876,7 +885,7 @@ The pending work is listed after them.
 | Experiments A–F (§11.4) | 5 | 1 | 0 | **5 of 6 fully done** |
 | Planned files (§11.5) | 54 | 26 merged elsewhere | 21 | **80 of 101 covered** (79%) |
 | Paper requirements RQ-01 … RQ-17 (§14.1) | 12 | 5 | 0 | **12 of 17 fully met** |
-| Automated tests | 119 passing | — | — | 100% passing |
+| Automated tests | 123 passing | — | — | 100% passing |
 
 **Update, 4 Nov 2026:** the three final tasks and the fault-tolerance add-on (Experiment F) are complete.
 - Tasks 1 and 2 remove three of the realism gaps named below:
@@ -901,8 +910,8 @@ figure is lower than the checklist figure. Everything needed for the **first pre
 
 | Phase | What it means | Status | Evidence |
 |---|---|---|---|
-| 0 | Repository, configuration, tests | ✅ Done | `configs/`, `src/common/`, 119 tests, lint clean |
-| 1 | Baseline four-layer pipeline, no blockchain | ✅ Done | `scripts/run_baseline.py`; 200k events at ~12,000 events/s |
+| 0 | Repository, configuration, tests | ✅ Done | `configs/`, `src/common/`, 123 tests, lint clean |
+| 1 | Baseline four-layer pipeline, no blockchain | ✅ Done | `scripts/run_baseline.py`; 200k events at ~12,700 events/s |
 | 2 | Private blockchain + smart contract | ✅ Done | `blockchain/contracts/IoTRegistry.sol`, `src/common/blockchain.py` |
 | 3 | Device intelligence + commitments | ✅ Done | `src/device/` (sign + commit, per-event and Merkle batch) |
 | 4 | Edge verification + provenance | ✅ Done | `src/edge/` (identity, signature, hash, replay checks) |
@@ -942,7 +951,7 @@ The ADR says the project is complete only when all 31 items are met.
 | | Security test results reported | ✅ | 8 attack types |
 | | Scaling experiments reported | ✅ | 10–500 devices |
 | | Energy measured or transparent proxy | ✅ | CPU-time proxy, labelled as such |
-| Reproducibility | Configuration version controlled | ✅ | In git: `b3fb693` on `main` (first presentation), the final phase on branch `final-tasks-1-2` |
+| Reproducibility | Configuration version controlled | ✅ | In git on GitHub: `b3fb693` (first presentation); the final phase merged into `main` through pull request #1 (9 Nov 2026) |
 | | Dataset hashes recorded | ✅ | `data/metadata/checksums.sha256` |
 | | Random seeds recorded | ✅ | in every result file |
 | | One-command experiment execution | ✅ | `scripts/run_presentation1.sh` |
@@ -998,7 +1007,7 @@ lines. The job they describe is done; it just lives elsewhere. They count as cov
 | `scripts/run_pipeline.py` | 🔀 merged | `src/pipeline.py`, called by the run scripts |
 | `scripts/benchmark.py`, `collect_metrics.py` | 🔀 merged | `scripts/run_experiments.py` + `src/common/metrics.py` |
 | `scripts/reproduce_results.py` | 🔀 merged | `scripts/run_presentation1.sh` |
-| `tests/unit`, `integration`, `security` | ✅ | 119 tests |
+| `tests/unit`, `integration`, `security` | ✅ | 123 tests |
 | `tests/performance/` | ❌ | empty |
 | `dashboard/app.py`, `data_loader.py` | ❌ | not started |
 | `notebooks/01…05_*.ipynb` (5) | ❌ | not started |
@@ -1025,7 +1034,7 @@ final-report items.
 
 | # | Item | Why it matters |
 |---|---|---|
-| 1 | ~~Commit the work to git~~ | Done: `b3fb693` on `main`; the final tasks on branch `final-tasks-1-2` (not yet merged into `main` or pushed) |
+| 1 | ~~Commit the work to git~~ | Done: `b3fb693` on `main`; the final tasks merged into `main` through pull request #1 and pushed (9 Nov 2026) |
 | 2 | Fix the ADR's inconsistencies | Stale synthetic-sensor sections, undefined "Phase 9", leftover `citeturn` markers, wrong PDF names, broken links in `understanding_1.md` |
 | 3 | Add a `LICENSE` | Planned in the ADR |
 | 4 | Test a fresh-machine setup | Checklist item "runs from a fresh environment" |
@@ -1527,7 +1536,7 @@ training or model selection.
 | Blockchain client | web3.py 7.16.0 (in `.venv/`) | talking to the chain from Python |
 | Resource measurement | psutil | CPU and memory |
 | Charts | matplotlib 3.10.6 | presentation figures |
-| Testing and style | pytest 8.4.2, ruff 0.12.0 | 119 tests, lint |
+| Testing and style | pytest 8.4.2, ruff 0.12.0 | 123 tests, lint |
 | Configuration | PyYAML 6.0.3 | `configs/*.yaml` |
 | Machine used | Apple M4, 10 cores, 16 GB RAM, macOS | all reported numbers |
 
@@ -1544,8 +1553,8 @@ describes and measured it under controlled conditions.
 
 **Why does blockchain not improve accuracy in your results, when the paper says it does?**
 On clean data the blockchain doesn't change the data the model sees, so accuracy is identical. The benefit
-appears when data is attacked: with 50% of attacks disguised, accuracy drops to 45.7% without blockchain but
-stays at 94.8% with it.
+appears when data is attacked: with 50% of attacks disguised, only 45.7% of attacks are detected without
+blockchain, against 94.8% with it.
 
 **Why not store the data on the blockchain?**
 Far too slow and expensive for millions of readings. A 32-byte fingerprint on-chain is enough to detect any
@@ -1596,6 +1605,14 @@ It was measured (Experiment F) by switching each part off for 30 s while 10,000 
 **Is the dataset from IEEE DataPort?**
 Yes: Edge-IIoTset, DOI 10.21227/MBC1-1H68. The files were downloaded from the authors' official Kaggle
 copy because DataPort requires a subscription login; the files are identical and fingerprinted.
+
+**Did you use the whole dataset?**
+All of it was processed: 21.1 million packets from the 24 captures. Duplicates are removed (16.3 million rows remain),
+and dataset v2 keeps at most 100,000 rows per class and device (1.76 million), so the rare attacks are not drowned out
+by the floods (MITM has 414 rows, DDoS_UDP 3.2 million). We checked the cap on all 16.3 million rows:
+- the reported results hold when scored on all 2.53 million test rows;
+- training without the cap is worse for rare classes (macro-F1 −5 points on the random split), although it raises
+  fewer false alarms.
 
 **How do you know the models aren't cheating?**
 Columns that reveal the answer (IP addresses, timestamps, ports, payloads) are removed, duplicates are

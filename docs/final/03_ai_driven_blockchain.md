@@ -400,7 +400,7 @@ policy needs to cut the roots to a target, read off its envelope over the whole 
 - **The AI needs less delay than the rule in 59.** The median is 15% less; the range runs from 39% less to 9% more.
   The one exception is 50 devices, H = 2, roots ≤ 90%: 0.021 vs 0.020 rounds.
 - **It never needs more than the Poisson-rate forecast.**
-- **It captures a median of 50% of the gain perfect foresight gives over the rule.**
+- **It captures a median of 49% of the gain perfect foresight gives over the rule.**
 
 On the 10,000-message streams the AI is ahead of the rule in 57 of 62 comparisons (median 12% less delay). The other
 five are within 6%.
@@ -447,10 +447,11 @@ Figures 19, 20 and 24, table `scaling.csv`. Seed 42, H = 1, N = 4.
 **How the latency arises.** Table `runs.csv` splits each run's messages by the rounds they waited. In the runs at
 H = 1, N = 4:
 - a message that waits no round takes 2.7–3.4 s;
-- a message that waits one round takes 5.6–6.8 s;
+- a message that waits one round takes 5.6–7.0 s;
 - with H = 2, a message that waits two rounds takes 8.9 s.
 
-Rounds with fewer transactions are shorter, so in the N = 16 and protected runs a held message took 5.1–5.5 s.
+Rounds with fewer transactions are shorter. In the N = 16 runs, which commit the fewest roots at H = 1, a held message
+took 5.5 s; in the "attacks never held" runs, which commit the most, 6.5–7.0 s.
 
 So a held message pays about one extra round (~3 s), and the added mean latency is roughly the share of held
 messages × 3 s. At 500 devices the rule holds 2,445 messages, the AI 1,517 and perfect foresight 1,499 of 5,000.
@@ -490,7 +491,7 @@ Figures 22 and 23, table `at_500_devices.csv`. Mean over the runs given; H = 1 a
 | **AI, attacks never held** | 1 | **0.825** | **81.7k (−15.2%)** | **4.01 / 7.99** | **+0.45 s** | **3.43 / 4.80** | 73.5 |
 
 **Seeds.** A seed changes only event ids and device keys, so the decisions, roots and gas are identical. Latency:
-- fixed 3.41–3.61 s;
+- fixed 3.40–3.61 s;
 - rule 4.60–4.89 s;
 - AI 4.31–4.37 s.
 

@@ -6,7 +6,8 @@ they have never seen**.
 
 Status: **complete (28 Oct 2026; step 8 finished 3 Nov 2026, §10.10)**. What was built, how it differs from this
 plan, and the results are in [§10](#10-implementation-and-results-28-oct-2026). §2–§9 are the original plan, kept
-unchanged for the record.
+unchanged for the record. §10.11 (16 Nov 2026) repeats the evaluation on all 16.3 M de-duplicated rows, without the
+per-class cap.
 All facts in §2 were measured on our downloaded data.
 
 ---
@@ -318,9 +319,9 @@ All values are on held-out test data: the mid-term column is the 200,000-message
 
 - **Same protocol, realistic data → same quality.** Ten real sensors and correctly aligned UDP/MITM rows give
   almost exactly the mid-term scores under split A.
-- **Train on the past, test on the future → −9 points of multiclass F1.** Most of it is MITM (0.95 → 0.00 recall
-  on 8 test packets; one class is 6.7 points of macro-F1) and Ransomware (0.87 → 0.60). Attack-vs-normal
-  detection stays at 0.94.
+- **Train on the past, test on the future → −8 (fog) to −10 (cloud) points of multiclass F1.** Most of it is
+  MITM (0.95 → 0.00 recall on 8 test packets; one class is 6.7 points of macro-F1) and Ransomware (0.87 → 0.60).
+  Attack-vs-normal detection stays at 0.94.
 - **DDoS_UDP is still detected 100%** with correctly aligned rows, so the mid-term's 100% was not only an
   artefact of the misaligned rows. Web attacks (Uploading, SQL injection, XSS, DDoS_HTTP, Password) stay at
   0.6–0.75 recall in both splits; these classes have the most label conflicts with normal traffic.
@@ -329,7 +330,7 @@ All values are on held-out test data: the mid-term column is the 200,000-message
 
 | Device | Device level | Edge | Fog | Cloud |
 |---|---:|---:|---:|---:|
-| 9 MQTT sensors | 6.6–7.5 | 1.1–2.0 | 0.01–0.06 | 0.06–0.16 |
+| 9 MQTT sensors | 6.5–7.5 | 1.1–2.0 | 0.01–0.06 | 0.06–0.16 |
 | **Modbus** | **24.8** | **27.6** | **18.6** | **20.8** |
 
 Under split A, Modbus false alarms are 0.2–1.7%. **Why Modbus fails over time:** the publisher's feature set
@@ -357,7 +358,7 @@ its normal messages**. Any "attack" prediction is a false alarm.
 Attack detection stays the same in every fold: device 75%, edge 91–95%, fog and cloud 90%.
 
 - **Seven MQTT sensors generalise:** an unseen sensor gets as few false alarms at fog and cloud as a sensor the
-  models were trained on (seen MQTT sensors in the same folds: 0.05–0.4%).
+  models were trained on (seen MQTT sensors in the same folds, pooled: 0.07–0.4%).
 - **Temperature & humidity:** 99% of its false alarms (11,933 of 12,051) are **IPv6 TCP segments** (1,440-byte
   ACK/PSH), 19% of its traffic and a traffic type no other sensor produces. A new traffic type, not a new sensor,
   causes the alarms. (Checked: the attack captures contain none of this sensor's traffic, so it is not label noise.)
@@ -393,7 +394,7 @@ compared with the mid-term's 200,000-message batch run:
 | Gas for data integrity (device commits + edge records) | 1,166 M | **690 M** (−41%) |
 | Fog alerts audited on chain | 51,186 | 82,827 |
 | Gas for the alert audit | 1,329 M | 2,144 M (+61%) |
-| Total gas per message | 12,589 | 14,281 |
+| Gas per message (commits, records, alert audit, inference records) | 12,582 | 14,274 |
 | Throughput (events/s) | 443 | 549 |
 
 - **Real traffic is uneven across devices**, so each 256-message window holds fewer devices with more messages
@@ -461,7 +462,7 @@ sensors ≈0–1% false alarms → met at fog and cloud (0.02–0.9%); **not at 
 those layers show similar rates on sensors they were trained on, so it is a property of the v2 device and edge
 models, not of unseen devices. Unseen heart rate "some false alarms" → 6.2% at the edge, 0.11% at the cloud.
 Unseen Modbus high → 20% at the cloud, explained mostly by counter features (10.4). Overall accuracy "may drop
-slightly" → unchanged under split A, −9 points of multiclass F1 under split B (mostly MITM). Uneven device
+slightly" → unchanged under split A, −8 to −10 points of multiclass F1 under split B (mostly MITM). Uneven device
 traffic changes Merkle batches → measured (−41% commits); the scaling curve was measured afterwards (10.10).
 
 ### 10.10 Step 8 completed: the remaining experiments on the realistic replay (3 Nov 2026)
@@ -489,7 +490,7 @@ test-window messages (a seed changes only event ids and device keys), so accurac
 | Gas per message, batch: fog alert audit | 6,649 | **12,754** (+92%) |
 | Gas per message, per-event: device commit + edge record | 149,159 | 149,161 |
 
-Macro-F1 on this 10,000-message stream: device 0.790, edge 0.941, fog 0.792, cloud 0.779.
+Macro-F1 on this 10,000-message stream: device 0.790, edge 0.941, fog 0.791, cloud 0.779.
 
 **Accuracy under data-integrity attack: 10,000 messages, Merkle batch** (`03`): attacks detected (%).
 
@@ -530,3 +531,83 @@ cross-edge replay 65% (mid-term 53%, by sequence numbers only); and during imper
   [02_multi_node_blockchain.md §10.7](02_multi_node_blockchain.md#107-t24-scaling-single-node-vs-qbft): batch
   throughput falls only 24% there, while gas per message grows 6.2×.
 
+
+### 10.11 Without the per-class cap: all 16.3 million de-duplicated rows (16 Nov 2026)
+
+**Question:** dataset v2 keeps at most 100,000 rows per class and device (§10.3), 1.76 M of the 16.3 M de-duplicated
+rows. Do the results depend on that cap?
+
+**What was built:**
+- `scripts/build_uncapped_dataset.py` applies dataset v2's rules without sampling:
+  - the same labelled packets and duplicate rule; every capture keeps exactly its de-duplicated count from §10.3,
+    checked capture by capture;
+  - the same 41 features (the four columns dataset v2 dropped as constant are constant in all 16.3 M rows too);
+  - the same session cut points, so the same time windows as dataset v2 and the realistic replay;
+  - split A's rule: one row per distinct feature vector and label, then 70/15/15 within each capture.
+- 16.3 M rows do not fit in memory at once, so it streams one capture at a time (5 min, 5.6 GB peak) into two new
+  views, `real_time_uncapped` (split B) and `real_random_uncapped` (split A). Nothing of dataset v2 is changed.
+- Training reads only the columns a model uses, with each distinct text value decoded once
+  (`src/common/storage.py` `read_columns`). It draws the 300,000-row training sample with the same draw as before,
+  without copying the rows left out. On the three existing views both give exactly the same training rows as
+  before (checked row by row), and the offline evaluation reproduces `experiments/results/realistic/` byte for byte.
+- Same models, settings and 300,000-row stratified training sample as dataset v2. Results:
+  `experiments/results/realistic_uncapped/`.
+
+| | Dataset v2 (capped) | Without the cap |
+|---|---:|---:|
+| Split B (time): train / validation / test | 1,190,684 / 286,353 / 280,919 | 11,233,222 / 2,556,389 / **2,530,828** |
+| Split A (random): train / validation / test | 1,191,264 / 255,271 / 255,272 | 10,667,258 / 2,285,842 / **2,285,855** |
+
+**1. The reported results hold on all the data.** The `real_time` models of §10.4 never saw the time-split test
+windows, so they can be scored on all 2,530,828 test rows of the uncapped split:
+- every class's recall and detection rate at the cloud are within 0.003 of §10.4;
+- every sensor's false-alarm rate at every layer is within 0.3 points (Modbus 20.95% vs 20.75% at the cloud);
+- multiclass macro-F1: fog 0.809, cloud 0.796 (§10.4: 0.814, 0.802).
+
+Attack-vs-normal F1 rises (cloud 0.975 vs 0.941, device 0.901 vs 0.834) only because the uncapped test is dominated
+by floods that every layer detects: DDoS_UDP and DDoS_TCP are 785,327 of its 1,121,823 attack rows.
+
+**2. Training without the cap trades rare classes for fewer false alarms.** Macro-F1:
+
+| Layer | Split B, v2 test: trained with / without the cap | Split B, uncapped test: with / without | Split A, each on its own test: with / without |
+|---|---:|---:|---:|
+| Device (binary) | 0.834 / 0.831 | 0.901 / 0.927 | 0.843 / 0.929 |
+| Edge (binary) | 0.938 / 0.941 | 0.970 / 0.976 | 0.954 / 0.981 |
+| Fog (15 classes) | **0.814 / 0.786** | 0.809 / 0.782 | **0.896 / 0.846** |
+| Cloud (15 classes) | **0.802 / 0.794** | 0.796 / 0.791 | **0.900 / 0.850** |
+| Cloud, attack vs normal | 0.941 / 0.945 | 0.975 / 0.976 | 0.949 / 0.980 |
+
+The same 300,000-row stratified sample now follows the natural class mix (split B; split A is similar):
+- the rare classes get about a tenth of the rows: MITM 85 → 9, Fingerprinting 147 → 16, XSS 2,655 → 282,
+  Uploading 6,511 → 690, SQL injection 8,972 → 951;
+- the floods get 2.1–3.4× more: DDoS_UDP 17,643 → 60,112, DDoS_TCP 17,698 → 37,741.
+
+On the same test rows (split B, v2 test), that means:
+- **fewer false alarms on normal traffic:** device 8.71% → 2.90%, edge 3.87% → 2.32%, cloud 2.13% → 1.53%;
+  at the device the nine MQTT sensors fall from 6.5–7.5% to 0.01–1.1%;
+- **fewer attacks detected at the device:** 74.9% → 68.1% (port scanning 100% → 50%, DDoS_HTTP 57% → 34%); the
+  edge barely changes (91.1% → 90.0%);
+- **rare classes recognised less often** at the cloud: Fingerprinting 0.68 → 0.52, XSS 0.71 → 0.61, Uploading
+  0.62 → 0.49 (Ransomware is the exception, 0.60 → 0.82). Under split A, where MITM has 61 test rows, MITM falls
+  from 0.95 to 0.46.
+
+**Conclusion.** The cap stays.
+- Dataset v2's reported results hold when scored on every test row.
+- The cap balances the classes the models learn from. Without it, macro-F1, the project's selection metric, falls
+  5 points under split A, and rare attacks are recognised less often.
+- Lower false-alarm rates are possible without the cap, but at the price of missed small attacks at the device.
+
+**Not re-run:**
+- Leave-one-device-out (split C).
+- The pipeline experiments. The realistic replay already streams raw test-window packets with neither the cap nor
+  de-duplication (`pipeline.load_replay_rows`); only the models scoring it would change.
+- Training on all 11.2 M training rows instead of a 300,000-row sample. It would give the rare classes their
+  dataset v2 counts and the floods far more, but needs much longer training and larger models.
+
+```bash
+.venv/bin/python scripts/build_uncapped_dataset.py                       # ~5 min
+for v in real_time_uncapped real_random_uncapped; do BLOCKIOT_VIEW=$v .venv/bin/python scripts/train_models.py; done
+.venv/bin/python scripts/run_realistic_eval.py offline --views real_time_uncapped real_random_uncapped --out realistic_uncapped
+.venv/bin/python scripts/run_realistic_eval.py offline --views real_time_uncapped --models real_time --out realistic_uncapped
+.venv/bin/python scripts/run_realistic_eval.py offline --views real_time --models real_time_uncapped --out realistic_uncapped
+```

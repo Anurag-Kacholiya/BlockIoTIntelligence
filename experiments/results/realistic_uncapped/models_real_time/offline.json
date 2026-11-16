@@ -1,0 +1,10 @@
+{
+  "models": {
+    "real_time_uncapped/device": "device-decision_tree-c16091d72e51",
+    "real_time_uncapped/edge": "edge-random_forest-701d06ee34c6",
+    "real_time_uncapped/fog": "fog-random_forest-abd0de4c529a",
+    "real_time_uncapped/cloud": "cloud-random_forest-f46afbd1f848"
+  },
+  "git_commit": "533f22d66bad2d1c962ee92b53113e199c138dda",
+  "config_hash": "313f3c31c9b1391bc96fbfe3c5bd2962ab888376c1a9743d0e5ab234bf307138"
+}

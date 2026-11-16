@@ -1,0 +1,40 @@
+{
+  "model_id": "device-decision_tree-133ea663508d",
+  "layer": 0,
+  "family": "decision_tree",
+  "model_hash": "sha256:133ea663508d60be9e113ed3ea5f3cafd83980a1a6e229455fd587c89b044a42",
+  "training_data_hash": "sha256:76ff21236ae66d7a0e7fbfa9a148eacda0779ed2ef828dce939649dd90fcff49",
+  "feature_schema_hash": "sha256:bd9397a740e478608841fdd4648b8266c46cf9a8725e600aabbee4ede761929d",
+  "hyperparameters": {
+    "max_depth": 8
+  },
+  "framework_version": "scikit-learn 1.7.2",
+  "metrics": {
+    "accuracy": 0.9304203877608339,
+    "precision_macro": 0.9393606855220892,
+    "recall_macro": 0.9242979630499788,
+    "f1_macro": 0.9287555612357214,
+    "f1_weighted": 0.9298155489746246,
+    "support": 2285842.0,
+    "roc_auc": 0.9582362937851419,
+    "fit_seconds": 0.08535783411934972,
+    "validation_predict_seconds": 0.6427919168490916
+  },
+  "trained_at": "2026-11-16T10:06:49.129722Z",
+  "features": [
+    "tcp.len",
+    "tcp.flags",
+    "tcp.flags.ack",
+    "tcp.connection.syn",
+    "tcp.connection.synack",
+    "tcp.connection.fin",
+    "tcp.connection.rst",
+    "udp.time_delta",
+    "icmp.seq_le",
+    "arp.opcode",
+    "arp.hw.size",
+    "mqtt.len",
+    "mbtcp.len"
+  ],
+  "artifact": "device-decision_tree-133ea663508d.joblib"
+}

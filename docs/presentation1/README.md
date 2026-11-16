@@ -103,7 +103,7 @@ An attacker between device and edge disguises attack events by giving them a nor
 | Attack events camouflaged | 0% | 10% | 25% | 50% |
 |---|---:|---:|---:|---:|
 | Baseline: attacks detected | 89.4% | 80.8% | 66.8% | **45.7%** |
-| Blockchain: attacks detected | 89.4% | 90.5% | 91.8% | **94.8%** |
+| Blockchain: attacks detected | 89.4% | 90.4% | 91.8% | **94.8%** |
 
 With the ledger, 100% of tampered events are rejected (on-chain hash mismatch), with no increase in false
 alarms (0.01%). This is the controlled, measurable version of the paper's claim that accuracy is higher

@@ -85,3 +85,50 @@ def test_random_split_stratifies_by_class_and_device():
     parts = split(df, seed=42, stratify=["Attack_type", "device_id"])
     share = parts["test"].groupby(["Attack_type", "device_id"]).size() / df.groupby(["Attack_type", "device_id"]).size()
     assert ((share - 0.15).abs() < 0.01).all()
+
+
+def test_streamed_deduplication_equals_drop_duplicates():
+    """Split A without the cap: drop_duplicates over data that arrives one capture at a time, with -0.0 == 0.0."""
+    from src.data.preparation.splits import first_seen, row_hashes
+
+    df = pd.DataFrame({"f": [0.0, -0.0, 1.0, 1.0, np.nan, np.nan, 2.0, 0.0],
+                       "g": ["a", "a", "b", "b", "c", "c", "d", "a"],
+                       "Attack_type": ["N", "N", "N", "X", "N", "N", "N", "N"]})
+    expected = ~df.duplicated()
+    seen, keep = np.empty(0, dtype=np.uint64), []
+    for piece in (df.iloc[:3], df.iloc[3:6], df.iloc[6:]):
+        k, seen = first_seen(row_hashes(piece, list(df.columns)), seen)
+        keep.append(k)
+    assert (np.concatenate(keep) == expected.to_numpy()).all()
+
+
+def test_stratum_split_is_disjoint_complete_and_seeded():
+    from src.data.preparation.splits import stratum_split
+
+    df = _events()
+    parts = stratum_split(df[df.capture == "ddos"], seed=42)
+    sizes = {name: len(p) for name, p in parts.items()}
+    assert sum(sizes.values()) == 500 and sizes == {"train": 350, "validation": 75, "test": 75}
+    assert set().union(*(set(p.index) for p in parts.values())) == set(df[df.capture == "ddos"].index)
+    assert all(parts[n].index.equals(stratum_split(df[df.capture == "ddos"], seed=42)[n].index) for n in parts)
+
+
+def test_training_sample_is_train_test_splits_draw(monkeypatch):
+    """cap_train_rows draws exactly the rows train_test_split(train_size=cap, stratify=class) would."""
+    from src.cloud import train as training
+
+    df = _events().assign(Attack_type=lambda d: np.where(d.index % 7 == 0, "Rare", d.Attack_type))
+    monkeypatch.setattr(training, "load_config", lambda name: {"training": {"max_train_rows": 333}})
+    expected, _ = train_test_split(df, train_size=333, stratify=df["Attack_type"], random_state=42)
+    assert training.cap_train_rows(df, 42).equals(expected)
+
+
+def test_read_columns_gives_read_parquet_values(tmp_path):
+    from src.common.storage import read_columns, write_parquet
+
+    df = _events().assign(text=lambda d: np.where(d.index % 2 == 0, "GET", "POST"))
+    path = tmp_path / "split.parquet"
+    write_parquet(df, path)
+    cols = ["f", "text", "Attack_type"]
+    got, expected = read_columns(path, cols), pd.read_parquet(path)[cols]
+    assert got.equals(expected) and (got.dtypes == expected.dtypes).all()

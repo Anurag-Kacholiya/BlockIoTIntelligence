@@ -1,0 +1,60 @@
+== train view real_time_uncapped
+training on 300,000 rows of the real_time_uncapped train split
+DEVICE decision_tree      binary     f1_macro=0.9257
+EDGE   random_forest      binary     f1_macro=0.9774
+FOG    random_forest      multiclass f1_macro=0.8102
+CLOUD  random_forest      multiclass f1_macro=0.8141 fit=8s
+CLOUD  gradient_boosting  multiclass f1_macro=0.6246 fit=5s
+CLOUD  mlp                multiclass f1_macro=0.5792 fit=60s
+cloud deployed: cloud-random_forest-1c383eef1d1f
+== train view real_random_uncapped
+training on 300,000 rows of the real_random_uncapped train split
+DEVICE decision_tree      binary     f1_macro=0.9288
+EDGE   random_forest      binary     f1_macro=0.9811
+FOG    random_forest      multiclass f1_macro=0.8510
+CLOUD  random_forest      multiclass f1_macro=0.8559 fit=7s
+CLOUD  gradient_boosting  multiclass f1_macro=0.5998 fit=5s
+CLOUD  mlp                multiclass f1_macro=0.5952 fit=48s
+cloud deployed: cloud-random_forest-e825a209bc45
+== /usr/bin/time -l (real_time_uncapped)
+/opt/anaconda3/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (30) reached and the optimization hasn't converged yet.
+  warnings.warn(
+      168.39 real       564.11 user        62.56 sys
+          5531648000  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            10781761  page reclaims
+                 576  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1615  voluntary context switches
+             1645169  involuntary context switches
+       5545546218863  instructions retired
+       2094822504017  cycles elapsed
+         10409014904  peak memory footprint
+== /usr/bin/time -l (real_random_uncapped)
+/opt/anaconda3/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:781: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (30) reached and the optimization hasn't converged yet.
+  warnings.warn(
+      144.56 real       498.58 user        43.01 sys
+          6108430336  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             8751681  page reclaims
+                 216  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                3112  voluntary context switches
+             1532462  involuntary context switches
+       4664734901044  instructions retired
+       1794099538486  cycles elapsed
+          9540072384  peak memory footprint

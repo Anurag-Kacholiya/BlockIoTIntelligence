@@ -32,6 +32,32 @@ def split(df: pd.DataFrame, seed: int | None = None, stratify: str | list[str] |
     return {"train": train, "validation": validation, "test": test}
 
 
+def stratum_split(df: pd.DataFrame, seed: int | None = None) -> dict[str, pd.DataFrame]:
+    """`split` within one stratum (e.g. one capture, which is one class and device): the same two draws, unstratified.
+    Splitting every stratum on its own applies split A's rule to data streamed one stratum at a time."""
+    cfg = load_config("datasets")["edge_iiotset"]["split"]
+    seed = cfg["seed"] if seed is None else seed
+    holdout = cfg["validation"] + cfg["test"]
+    train, rest = train_test_split(df, test_size=holdout, random_state=seed)
+    validation, test = train_test_split(rest, test_size=cfg["test"] / holdout, random_state=seed)
+    return {"train": train, "validation": validation, "test": test}
+
+
+def row_hashes(df: pd.DataFrame, columns: list[str]) -> np.ndarray:
+    """64-bit hash of each row's values in `columns`; -0.0 and 0.0 hash alike, as in pandas' duplicate checks."""
+    values = df[columns].copy()
+    for c in values.columns[values.dtypes.map(pd.api.types.is_float_dtype)]:
+        values[c] = values[c] + 0.0
+    return pd.util.hash_pandas_object(values, index=False).to_numpy()
+
+
+def first_seen(hashes: np.ndarray, seen: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Rows whose hash occurs neither earlier in `hashes` nor in `seen` (sorted, unique), and the updated `seen`:
+    drop_duplicates over data that arrives in pieces."""
+    keep = ~pd.Series(hashes).duplicated().to_numpy() & ~np.isin(hashes, seen)
+    return keep, np.union1d(seen, hashes[keep])
+
+
 def session_cuts(meta: pd.DataFrame) -> pd.DataFrame:
     """Per capture session: the timestamps where validation and test begin (at 70% and 85% of its rows in time order).
 

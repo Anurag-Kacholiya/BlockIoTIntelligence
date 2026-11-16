@@ -70,6 +70,19 @@ scripts/run_final_task1.sh --step8-only     # tampering, security, comparison + 
 
 `scripts/run_final_task1.sh` without the flag reproduces all of task 1. Figures and tables: `docs/final/task1/`.
 
+Dataset v2 keeps at most 100,000 rows per class and device (1.76 M of the 16.3 M de-duplicated rows). The same splits
+without that cap, and models trained on them (~15 min in all):
+
+```bash
+.venv/bin/python scripts/build_uncapped_dataset.py         # views real_time_uncapped, real_random_uncapped
+for v in real_time_uncapped real_random_uncapped; do BLOCKIOT_VIEW=$v .venv/bin/python scripts/train_models.py; done
+.venv/bin/python scripts/run_realistic_eval.py offline --views real_time_uncapped real_random_uncapped --out realistic_uncapped
+.venv/bin/python scripts/run_realistic_eval.py offline --views real_time_uncapped --models real_time --out realistic_uncapped
+```
+
+The reported results hold on all 2.53 M time-split test rows; training without the cap is worse for rare attack
+classes (macro-F1 −5 points on the random split).
+
 `BLOCKIOT_VIEW` selects the data view, the stream and the model folder together (`models/<view>/`); without it,
 everything uses the mid-term view and models. Design and results:
 [docs/final/01_real_timestamps_device_identity.md](docs/final/01_real_timestamps_device_identity.md).
